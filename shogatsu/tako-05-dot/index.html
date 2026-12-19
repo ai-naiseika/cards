@@ -1,20 +1,20 @@
 <!doctype html>
-<html lang="ja" data-design="shogatsu/tako-05-dot" data-hyogen="dot">
+<html lang="ja" data-iro="1" data-design="shogatsu/tako-05-dot" data-hyogen="dot">
 <head>
 <meta charset="utf-8">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; media-src 'self'; font-src 'self'; connect-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'; worker-src 'none'; require-trusted-types-for 'script'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>正月のカード ─ 凧あげチャレンジ（ドット絵）</title>
-<meta name="description" content="さわるたびに凧が1段ずつ上がって、雲を抜けていく。昔のゲームふうの正月のカードです。">
+<meta name="description" content="上へはじくと、凧がぐんぐん昇る。雲の上の富士山、飛行機、宇宙ステーションをぬけて、月まで。高さの数字の桁も、どんどん増えます。昔のゲームふうの正月のカードです。">
 <meta property="og:type" content="website">
 <meta property="og:title" content="正月のカード ─ 凧あげチャレンジ（ドット絵）">
-<meta property="og:description" content="さわるたびに凧が1段ずつ上がって、雲を抜けていく。昔のゲームふうの正月のカードです。">
+<meta property="og:description" content="上へはじくと、凧がぐんぐん昇る。雲の上の富士山、飛行機、宇宙ステーションをぬけて、月まで。高さの数字の桁も、どんどん増えます。昔のゲームふうの正月のカードです。">
 <meta property="og:url" content="https://ai-naiseika.github.io/cards/shogatsu/tako-05-dot/">
 <meta property="og:image" content="https://ai-naiseika.github.io/cards/shogatsu/tako-05-dot/og.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="theme-color" content="#fbe3ee">
+<meta name="theme-color" content="#b8d8f4">
 <link rel="icon" href="../favicon.png" type="image/png" sizes="64x64">
 <link rel="apple-touch-icon" href="../apple-touch-icon.png">
 <link rel="manifest" href="manifest.webmanifest">
@@ -38,6 +38,8 @@
 
   <section id="stage" class="stage" aria-label="さわると動く絵">
     <p id="hint" class="hint" hidden>さわってね</p>
+    <div id="yubi" class="yubi" hidden aria-hidden="true"><svg viewBox="0 0 40 48"><path d="M14 4.5a3.6 3.6 0 0 1 7.2 0v15.2l1.6.2v-2.1a3.2 3.2 0 0 1 6.2 1v1.9a3.1 3.1 0 0 1 5.6 1.8V33c0 8-4.6 12.6-11.8 12.6-6.4 0-9.4-3-12.2-8.2L5.3 28.6c-1.8-3.4 2-6 4.6-3.2L14 29.6z" fill="#fff" stroke="#3a2618" stroke-width="2.2" stroke-linejoin="round"/></svg><b id="yubiW"></b></div>
+    <p id="fuda" class="fuda" role="status" hidden><b id="fudaJ"></b><span id="fudaS"></span></p>
     <p id="omkBubble" class="bubble" hidden>おみくじ、どうぞ</p>
     <button id="omkSlip" class="slip" type="button" hidden aria-label="おみくじを引く"><span class="band"></span></button>
   </section>
@@ -51,6 +53,12 @@
     <dl class="rows" id="rows"></dl>
     <div class="acts" id="acts"></div>
   </article>
+
+  <div class="next" id="nextBox" hidden>
+    <button id="btnNext" class="pump" type="button">ほかの絵でも見る ›</button>
+    <p id="nextNote"></p>
+    <button id="btnFirst" class="linkbtn" type="button" hidden>‹ はじめにもらった絵へ</button>
+  </div>
 
   <p class="omkbadge" id="omkBadge" hidden><button id="omkAgain" class="chip" type="button">おみくじ：<b id="omkBadgeL"></b> ›</button></p>
 
@@ -66,9 +74,9 @@
     <details class="terms">
       <summary>ご利用にあたって</summary>
       <p>本ツールのご利用は自己責任でお願いします。入力した内容は、あなたのスマホの中だけで処理され、サーバーには保存されません。ただし、作ったリンクの中には入力内容がそのまま入り、リンクを受け取った人には見えます。住所・電話番号など、見せたくない情報は入れないでください。</p>
-      <p>おみくじは遊びです。結果は、カードの中身から作った短い番号と一緒に、この端末にだけ残ります（カードの中身は残りません）。吉の字の並び方は、神社によってちがいます。豆知識は公開されている資料をもとにしていますが、正確さを保証するものではありません。</p>
+      <p>おみくじは遊びです。結果は、カードの中身から作った短い番号と一緒に、この端末にだけ残ります（カードの中身は残りません）。「ほかの絵でも見る」のために、見た絵の番号も、この端末にだけ残ります。吉の字の並び方は、神社によってちがいます。豆知識は公開されている資料をもとにしていますが、正確さを保証するものではありません。</p>
       <p>作ったカードを送ること、このページを人に紹介することは、ご自由にどうぞ。このページやプログラムをコピーして別の場所に置くこと、作り変えて配ることは禁止します。著作権は作者に帰属します。</p>
-      <p><button id="btnForget" class="linkbtn" type="button">おみくじの記録を消す</button></p>
+      <p><button id="btnForget" class="linkbtn" type="button">おみくじと、見た絵の記録を消す</button></p>
     </details>
     <p class="credit"><a id="toList" href="../index.html">ほかの絵を見る ›</a></p>
     <p class="credit"><a id="credit" href="https://ai-naiseika.github.io/" rel="noopener noreferrer">制作：AI内製化工房 MITA ›</a></p>
