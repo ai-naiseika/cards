@@ -156,11 +156,15 @@ function reveal(anim) {
 function loadFromHash() {
   const c = Card.fromHash(location.hash), raw = c ? Card.rawFromHash(location.hash) : '';
   const allowed = state.set.purposes.concat(['r']);
-  if (c && allowed.includes(c.p)) { state.raw = raw; renderCard(c, false); }
-  else { state.raw = ''; state.mine = false; renderCard(sampleCard('g'), true); }
+  const ok = !!c && allowed.includes(c.p);
+  state.raw = ok ? raw : ''; state.mine = ok && mineKey() === OMK.keyOf(raw);
+  renderCard(ok ? c : sampleCard('g'), !ok); linkList();
   state.omk = omkKey() ? OMK.recall(omkKey()) : null;
   showBadge();
 }
+const MINE_KEY = 'cards-mine-v1';
+const mineKey = () => { try { return sessionStorage.getItem(MINE_KEY); } catch (e) { return null; } };
+const linkList = () => { $('toList').href = '../index.html' + (state.raw ? '#c=' + state.raw : ''); };
 const omkKey = () => (state.raw ? OMK.keyOf(state.raw + '|' + state.design.id) : '');
 function sampleCard(p) {
   const ex = Object.assign({ p }, state.set.examples[p] || {});
@@ -320,7 +324,7 @@ function setKind(k) {
   for (const b of $('kinds').children) b.setAttribute('aria-pressed', String(b.dataset.k === state.edKind));
   put($('kindNote'), state.set.kindNote[state.edKind] || '');
   f.elements.t.placeholder = (state.set.defaults[state.edKind] || {}).t || '';
-  f.elements.m.placeholder = (state.set.examples[state.edKind] || {}).m || '';
+  f.elements.m.placeholder = greet ? (state.set.defaults[state.edKind] || {}).m || '' : '例：' + ((state.set.examples[state.edKind] || {}).m || '');
 }
 function fillForm(c) { setKind(c.p === 'r' ? 'i' : c.p); const f = editor(); for (const k of PURPOSE_KEYS.i) { const x = f.elements[k]; if (!x || k === 'p') continue; if (k === 'rp') x.checked = c[k] === '1'; else x.value = c[k] || ''; } }
 function readForm() { const f = editor(), o = { p: state.edKind }; for (const k of PURPOSE_KEYS.i) { const x = f.elements[k]; if (!x || k === 'p') continue; o[k] = k === 'rp' ? (x.checked ? '1' : '') : x.value; } return clean(o); }
@@ -344,7 +348,7 @@ function onSubmit(e) {
   const url = shareUrl(c);
   if (url.length > MAX_LINK) { put($('edMsg'), 'リンクが長すぎます（' + url.length + '字）。ひとことを短くしてね。'); $('edResult').hidden = true; return; }
   state.lastCard = c;
-  if (!state.edKeep) { try { history.replaceState(null, '', '#c=' + Card.encode(c)); } catch (er) { /* 別の枠の中 */ } state.mine = true; state.raw = Card.rawFromHash(location.hash); renderCard(c, false); state.omk = OMK.recall(omkKey()); showBadge(); }
+  if (!state.edKeep) { try { history.replaceState(null, '', '#c=' + Card.encode(c)); } catch (er) { /* 別の枠の中 */ } state.mine = true; state.raw = Card.rawFromHash(location.hash); try { sessionStorage.setItem(MINE_KEY, OMK.keyOf(state.raw)); } catch (er) { /* 覚えられない画面 */ } linkList(); renderCard(c, false); state.omk = OMK.recall(omkKey()); showBadge(); }
   $('edUrl').value = url; $('edOpen').href = url; $('edOpen').hidden = !state.edKeep;
   $('shLine').href = 'https://line.me/R/share?text=' + encodeURIComponent(shareText(c) + '\n' + url);
   put($('edMsg'), 'リンクの長さ：' + url.length + '字');
