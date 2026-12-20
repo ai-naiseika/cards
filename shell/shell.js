@@ -4,6 +4,7 @@ import * as SND from './sound.js';
 
 const $ = (id) => document.getElementById(id);
 function put(node, s) { node.textContent = s; }
+const KIRE = String.fromCharCode(0x200b), kire = (s) => s.replace(/(おめでとう|よろしく|新春の|お慶びを)(?=ござ|お願|お慶|申し)/g, (m) => m + KIRE);
 const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) put(e, text); return e; };
 const SAFE_FILE = /^[a-z0-9_-]+\.(svg|webp|png|jpg)$/;
 const SAFE_ID = /^[a-z0-9-]{3,40}$/;
@@ -111,7 +112,7 @@ return ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//fc-cards//JA', 'BEGIN:VEVEN
 function renderCard(c, sample) {
 state.card = c; state.sample = sample; setWord(c.p);
 const greet = c.p === 'g' || c.p === 'c', title = titleOf(c), len = Array.from(title).length, card = $('card');
-put($('ttl'), title); $('ttl').className = 'ttl' + (len > 22 ? ' l3' : len > 14 ? ' l2' : '');
+put($('ttl'), kire(title)); $('ttl').className = 'ttl' + (len > 22 ? ' l3' : len > 14 ? ' l2' : '');
 card.classList.toggle('greet', greet);
 document.title = sample ? state.design.pageTitle : title + ' ─ ' + state.set.name + 'のカード';
 $('sampleTag').hidden = !sample;

@@ -216,7 +216,7 @@ const rubbing = () => (state === 'hidden' || state === 'wait') && te[step] && (t
 const crafting = () => (state === 'hidden' || state === 'wait' || state === 'waza') && te[step] && te[step].t === 'waza' && env.waza && !env.reduced;
 let moved = false, downAt = null, lastAt = null, kosuri = 0, mushi = false;
 const api = {
-down(x, y) { mushi = performance.now() < kosuri; if (mushi) kosuri = Math.max(kosuri, performance.now() + 900); moved = false; downAt = lastAt = [x, y]; lamp.on = true; lamp.tx = x; lamp.ty = y; if (crafting()) env.waza.down(step, x, y); },
+down(x, y) { mushi = performance.now() < kosuri; if (mushi) kosuri = Math.max(kosuri, performance.now() + 900); moved = false; downAt = lastAt = [x, y]; lamp.on = true; lamp.tx = x; lamp.ty = y; if (crafting() && env.waza.down(step, x, y) === true) { clearTimeout(yubiT); env.yubi(null); stopLoops(); state = 'waza'; } },
 move(x, y) {
 if (!downAt) return false;
 lamp.tx = x; lamp.ty = y;

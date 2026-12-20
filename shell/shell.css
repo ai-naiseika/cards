@@ -98,8 +98,8 @@ html[data-iro] .stage::after{bottom:0;background:linear-gradient(0deg,var(--bg2)
 .card.show{animation:cardIn .5s ease-out}
 @keyframes cardIn{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
 .sample{position:absolute;right:16px;top:12px;margin:0;padding:2px 10px;border-radius:999px;background:#ffe2ea;color:var(--accent);font-size:11px;font-weight:800;letter-spacing:.1em}
-.ttl{margin:4px 0 8px;text-align:center;font-size:26px;line-height:1.3;font-weight:900;letter-spacing:.04em;color:var(--accent);overflow-wrap:anywhere}
-.ttl.l2{font-size:22px}.ttl.l3{font-size:19px}
+.ttl{margin:4px 0 8px;text-align:center;font-size:min(26px,6.8vw);line-height:1.3;font-weight:900;letter-spacing:.04em;color:var(--accent);overflow-wrap:anywhere;word-break:keep-all;word-break:auto-phrase;text-wrap:balance}
+.ttl.l2{font-size:min(22px,5.9vw)}.ttl.l3{font-size:19px}
 .count{margin:0 0 10px;text-align:center;font-size:14px;font-weight:800;color:#2a8a5a}
 .rows{margin:6px 0 0;display:grid;gap:10px}
 .row{display:grid;grid-template-columns:4.6em 1fr;gap:10px;align-items:baseline;padding-bottom:9px;border-bottom:1px dashed rgba(150,90,120,.25)}
@@ -217,7 +217,7 @@ html[data-design="shogatsu/hinode-08-awai"]{--bg1:#7f5c81;--bg2:#805552;--ji:#ff
 html[data-design="shogatsu/hinode-09-felt"]{--bg1:#3b3974;--bg2:#8c86bb;--ji:#2b201e;--jiu:#fff4dc}
 html[data-design="shogatsu/hinode-10-danboru"]{--bg1:#2b4a7c;--bg2:#2b4a7c;--ji:#fff4dc;--jiu:#fff4dc}
 html[data-design="shogatsu/hinode-11-makie"]{--bg1:#080c14;--bg2:#0a0d15;--ji:#fff4dc;--jiu:#fff4dc}
-html[data-design="shogatsu/hinode-12-glass"]{--bg1:#796a59;--bg2:#f8a55e;--ji:#2b201e;--jiu:#fff4dc}
+html[data-design="shogatsu/hinode-12-glass"]{--bg1:#7a6b59;--bg2:#f7a55e;--ji:#2b201e;--jiu:#fff4dc}
 html[data-design="shogatsu/hinode-13-cello"]{--bg1:#f1e7ee;--bg2:#f1e8ee;--ji:#2b201e;--jiu:#2b201e}
 html[data-design="shogatsu/kagami-01-mokuhanga"]{--bg1:#353d32;--bg2:#b8b474;--ji:#2b201e;--jiu:#fff4dc}
 html[data-design="shogatsu/kagami-02-hanko"]{--bg1:#eaa99f;--bg2:#b4463c;--ji:#fff4dc;--jiu:#2b201e}
@@ -242,7 +242,7 @@ html[data-design="shogatsu/s08-awai"]{--bg1:#fefdf7;--bg2:#fefdf9;--ji:#2b201e;-
 html[data-design="shogatsu/s09-felt"]{--bg1:#484a66;--bg2:#9f8a4f;--ji:#2b201e;--jiu:#fff4dc}
 html[data-design="shogatsu/s10-danboru"]{--bg1:#f39776;--bg2:#f39e7b;--ji:#2b201e;--jiu:#2b201e}
 html[data-design="shogatsu/s11-makie"]{--bg1:#ad8356;--bg2:#754222;--ji:#fff4dc;--jiu:#2b201e}
-html[data-design="shogatsu/s12-glass"]{--bg1:#2b2628;--bg2:#2b2823;--ji:#fff4dc;--jiu:#fff4dc}
+html[data-design="shogatsu/s12-glass"]{--bg1:#262327;--bg2:#262521;--ji:#fff4dc;--jiu:#fff4dc}
 html[data-design="shogatsu/s13-cello"]{--bg1:#08062e;--bg2:#4c2616;--ji:#fff4dc;--jiu:#fff4dc}
 html[data-design="shogatsu/shishi-01-mokuhanga"]{--bg1:#485672;--bg2:#95a8be;--ji:#2b201e;--jiu:#fff4dc}
 html[data-design="shogatsu/shishi-02-hanko"]{--bg1:#cf9b3b;--bg2:#cb993a;--ji:#2b201e;--jiu:#2b201e}
@@ -279,6 +279,6 @@ html[data-design="shogatsu/tako-06-fudepen"]{--bg1:#69aab2;--bg2:#ddaf51;--ji:#2
 html[data-design="shogatsu/tako-07-suibokuga"]{--bg1:#95999d;--bg2:#f4f2ee;--ji:#2b201e;--jiu:#2b201e}
 html[data-design="shogatsu/tako-08-awai"]{--bg1:#964d1e;--bg2:#a45c27;--ji:#fff4dc;--jiu:#fff4dc}
 html[data-design="shogatsu/tako-09-felt"]{--bg1:#f2d6ac;--bg2:#f0d6ad;--ji:#2b201e;--jiu:#2b201e}
-html[data-design="shogatsu/tako-10-danboru"]{--bg1:#a5e2f2;--bg2:#b1ecfa;--ji:#2b201e;--jiu:#2b201e}
+html[data-design="shogatsu/tako-10-danboru"]{--bg1:#a1d9eb;--bg2:#a6856a;--ji:#2b201e;--jiu:#2b201e}
 html[data-design="shogatsu/tako-12-glass"]{--bg1:#a1bfe3;--bg2:#fcf9fe;--ji:#2b201e;--jiu:#2b201e}
 html[data-design="shogatsu/tako-13-cello"]{--bg1:#81c3f1;--bg2:#126b3a;--ji:#fff4dc;--jiu:#2b201e}

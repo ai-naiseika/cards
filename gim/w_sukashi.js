@@ -52,13 +52,27 @@ if (ban) for (const b of [kuraB, nakaB, teriB]) b.style.display = 'none';
 const yomu = (i) => i.decode().catch(() => new Promise((r) => { i.onload = i.onerror = r; i.src = i.src; }));
 Promise.all([d.naka, d.te[0], ...d.kao].map((n) => yomu(img(n)))).then(() => { ok = true; if (!ban) { draw(performance.now()); raf = requestAnimationFrame(tick); } });
 kg.fillStyle = '#41305c'; kg.fillRect(0, 0, 270, 270);
+const KOE = ['ドン！', 'ドン！', 'ドドン！', 'ドン！', 'ドドーン！']; let kazu = 0, tsugiT = 0;
+function haneru(n, K, ms) {
+const i = img(n), u = st.clientWidth / 1080; if (i === env.layers[n]) return; i.style.transformOrigin = getComputedStyle(env.layers[n]).transformOrigin;
+i.animate(K.map(([offset, y, r, sy]) => ({ offset, transform: 'translateY(' + (y * u).toFixed(2) + 'px) rotate(' + r.toFixed(2) + 'deg) scaleY(' + sy + ')', easing: 'ease-in-out' })), { duration: ms });
+}
+function tataku(hitori) {
+if (kazu >= 5) return; clearTimeout(tsugiT); const s = kazu % 2 ? -1 : 1, m = 0.72 + kazu * 0.15, o = kazu === 4, ms = o ? 760 : 460; kazu++;
+env.play('taiko', o ? 0.86 : s > 0 ? 1 : 1.16); if (kazu % 2 === 0) env.play('hyoshigi', 1.1); env.fuda({ ji: KOE[kazu - 1], x: 22, y: 65, d: 900 });
+haneru('taiko', [[0, 0, 0, 1], [0.12, 3, 0, 0.95], [0.4, 0, 0, 1.04], [1, 0, 0, 1]], 300);
+haneru('ashi', [[0, 0, 0, 1], [0.4, -58 * m, 0, 1], [0.8, 0, 0, 1], [1, 0, 0, 1]], ms); haneru('dou', [[0, 0, 0, 1], [0.12, 5, 0, 0.98], [0.44, -46 * m, 1.6 * m * s, 1.03], [0.84, 4, 0, 0.985], [1, 0, 0, 1]], ms);
+haneru('atama', [[0, 0, 0, 1], [0.12, 6, -2, 1], [0.46, -56 * m, (3 + 6 * s) * m, 1], [0.84, 3, -1, 1], [1, 0, 0, 1]], ms); haneru('ago', [[0, 0, 0, 1], [0.12, 6, -2, 1], [0.46, -56 * m, (3 + 6 * s) * m - 17 * m, 1], [0.72, -14 * m, 1, 1], [0.84, 3, -1, 1], [1, 0, 0, 1]], ms);
+if (env.tsubu) env.tsubu.emit({ fx: o ? 'kami' : 'kira', x: o ? 50 : 17, y: o ? 6 : 74, w: o ? 100 : 16, h: o ? 4 : 12, n: o ? 28 : 5 });
+if (o) setTimeout(() => env.go(), 640); else tsugiT = setTimeout(tataku, hitori ? 480 : 1500, true);
+}
 const yubi = (px, py) => { if (zenbu || !ok) return; sawatta = true; anmai = null; tx = clamp(px * 10.8, 40, 1040); ty = clamp(py * 10.8 - 46, 60, 1000); };
 return {
 ready() {},
-down(step, px, py) { if (!zenbu) t0 = performance.now(); },
-move(step, px, py) { yubi(px, py); },
-up(step, px, py, was) { return was; },
-auto() { if (zenbu) return; sawatta = true; env.play('fuwa'); anmai = (now) => { [tx, ty] = !mita[0] || (mita[0] && now - mita[0] < 900) ? H1 : H2; }; },
+down(step, px, py) { if (step === 1) { tataku(false); return true; } if (!zenbu) t0 = performance.now(); },
+move(step, px, py) { if (step !== 1) yubi(px, py); },
+up(step, px, py, was) { return step === 1 || was; },
+auto(step) { if (step === 1) { tataku(true); return; } if (zenbu) return; sawatta = true; env.play('fuwa'); anmai = (now) => { [tx, ty] = !mita[0] || (mita[0] && now - mita[0] < 900) ? H1 : H2; }; },
 finish() { ban = true; for (const b of [kuraB, nakaB, teriB]) b.style.display = 'none'; },
 };
 }

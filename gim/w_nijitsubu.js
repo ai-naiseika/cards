@@ -5,8 +5,9 @@ export function create(env) {
 const d = env.d, X = d.x, [EX, EY, ER] = d.en, [, TY, TR] = d.tm, NK = d.n, CW = 540, TAU = Math.PI * 2;
 const sheet = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return [c, c.getContext('2d')]; };
 const layer = (c, blend, box) => { const e = document.createElement('div'); e.className = 'layer full'; c.className = 'nuri'; if (box) { c.style.left = box[0] / 10.8 + '%'; c.style.top = box[1] / 10.8 + '%'; c.style.width = box[2] / 10.8 + '%'; c.style.height = box[3] / 10.8 + '%'; } e.appendChild(c); if (blend) { e.style.mixBlendMode = 'screen'; e.style.mixBlendMode = blend; } env.stage.insertBefore(e, env.layers[d.mae] || null); return e; };
-const pic = (n) => [...env.layers[n].querySelectorAll('img')].find((i) => !i.hidden), EN = pic('enban'), TM = pic('tama');
+const pic = (n) => [...env.layers[n].querySelectorAll('img')].find((i) => !i.hidden), EN = pic('enban'), TM = pic('tama'), FN = pic('fune'); let FK = null;
 const [hikari, hg] = sheet(CW, CW), BX = [X - 150, 0, 300, 720], [kazari, kg] = sheet(BX[2], BX[3]); layer(hikari, 'plus-lighter'); layer(kazari, '', BX);
+const [FX, FY, FW, FH] = d.fn, FC = [520, 0, 560, 720], [funa, ng] = sheet(FC[2], FC[3]); layer(funa, 'plus-lighter', FC);
 
 const SW = 64, SH = 20, [obi, og] = sheet(SW, SH); { const l = og.createLinearGradient(3, 0, SW - 3, 0); l.addColorStop(0, 'rgba(255,36,24,0)'); IRO.forEach((c, i) => l.addColorStop(0.1 + i * 0.8 / 6, c)); l.addColorStop(1, 'rgba(154,54,255,0)'); og.fillStyle = l; og.fillRect(0, 0, SW, SH); og.globalCompositeOperation = 'destination-in'; const v = og.createLinearGradient(0, 0, 0, SH); for (const [t, a] of [[0, 0], [0.22, 0.75], [0.5, 1], [0.78, 0.75], [1, 0]]) v.addColorStop(t, 'rgba(0,0,0,' + a + ')'); og.fillStyle = v; og.fillRect(0, 0, SW, SH); }
 const tsubu = IRO.map((c) => { const [s, g] = sheet(24, 24), q = g.createRadialGradient(12, 12, 0, 12, 12, 12); q.addColorStop(0, c); q.addColorStop(0.45, c); q.addColorStop(1, c + '00'); g.fillStyle = q; g.fillRect(0, 0, 24, 24); return s; });
@@ -24,14 +25,21 @@ const utsusu = (m, f, e) => { const v = ray(f, e), k = v[m[0]] * m[2]; if (k < 0
 let sd = 4127; const R = () => { sd = (sd * 16807) % 2147483647; return sd / 2147483647; };
 const HK = Array.from({ length: 132 }, (_, i) => ({ f: i * 2.39996, e: (R() - 0.46) * 2.1 * (0.45 + R() * 0.55), p: R() * TAU, l: 0.044 + R() * 0.046, w: 0.015 + R() * 0.014, a: 0.55 + R() * 0.45, k: i / 132, h: R() * TAU }));
 
-let th = 0.35, om = 0, ryo = 0.45, kazu = 0.5, g = 0, fade = 1, F = [X, TY], drag = null, mode = '', t0 = 0, g0 = 0, raf = 0, last = 0, ok = false, pend = false, Z = null, done = false;
-function moji() {
-if (Z) return; Z = IRO.map(() => []);
-const im = pic('moji') || pic(d.mae), b = env.boxes.moji, w = 90, h = Math.round(w * b[3] / b[2]), [, t] = sheet(w, h); let px;
-try { t.drawImage(im, 0, 0, w, h); px = t.getImageData(0, 0, w, h).data; } catch (e) { return; }
+let th = 0.35, om = 0, ryo = 0.45, kazu = 0.5, g = 0, fade = 1, drag = null, mode = '', t0 = 0, p0 = 0, raf = 0, last = 0, ok = false, pend = false, Z = null, ZF = null, done = false, fa = 0, fp = 0, ato = 0;
+const hirou = (im, b, w) => {
+const Z = IRO.map(() => []), h = Math.round(w * b[3] / b[2]), [, t] = sheet(w, h); let px;
+try { t.drawImage(im, 0, 0, w, h); px = t.getImageData(0, 0, w, h).data; } catch (e) { return Z; }
 const iro = IRO.map((c) => { const n = parseInt(c.slice(1), 16), r = n >> 16, q = n >> 8 & 255, u = n & 255, m = r + q + u; return [r / m, q / m, u / m]; });
-for (let i = 0; i < w * h; i++) if (px[i * 4 + 3] > 190) { const r = px[i * 4], q = px[i * 4 + 1], u = px[i * 4 + 2], lo = Math.min(r, q, u) * 0.85, m = r + q + u - lo * 3 || 1; let k = 0, kd = 9; iro.forEach((c, j) => { const s = Math.hypot((r - lo) / m - c[0], (q - lo) / m - c[1], (u - lo) / m - c[2]); if (s < kd) { kd = s; k = j; } }); Z[k].push([(b[0] + (i % w + 0.5) / w * b[2]) * CW / 100, (b[1] + (Math.floor(i / w) + 0.5) / h * b[3]) * CW / 100]); }
+for (let i = 0; i < w * h; i++) if (px[i * 4 + 3] > 190) { const r = px[i * 4], q = px[i * 4 + 1], u = px[i * 4 + 2], lo = Math.min(r, q, u) * 0.85, m = r + q + u - lo * 3 || 1; let k = 0, kd = 9; iro.forEach((c, j) => { const s = Math.hypot((r - lo) / m - c[0], (q - lo) / m - c[1], (u - lo) / m - c[2]); if (s < kd) { kd = s; k = j; } }); Z[k].push([b[0] + (i % w + 0.5) / w * b[2], b[1] + (Math.floor(i / w) + 0.5) / h * b[3]]); }
 for (const z of Z) for (let i = z.length - 1; i > 0; i--) { const j = Math.floor(R() * (i + 1)), q = z[i]; z[i] = z[j]; z[j] = q; }
+return Z;
+};
+function yomu() { if (Z) return; const b = env.boxes.moji.map((v) => v * 10.8); Z = hirou(pic('moji') || pic(d.mae), b, 90).flat(); for (let i = Z.length - 1; i > 0; i--) { const j = Math.floor(R() * (i + 1)), q = Z[i]; Z[i] = Z[j]; Z[j] = q; } ZF = hirou(FN, d.fn, 96); }
+const kabe = (x, y) => { if (x <= 850) return [x, y]; const k = 4.2 / (4.2 - Math.min(3.4, (x - 850) / 260)); return [540 + 310 * k, 484 + (y - 484) * k]; };
+const SUSUMU = 372, fx0 = () => FX + fp * SUSUMU;
+function fune(now) {
+ng.clearRect(0, 0, FC[2], FC[3]); if (fa < 0.01) return; if (!FK) { const [a, b] = sheet(40, 45), [c, e] = sheet(500, 563); b.drawImage(FN, 2, 2, 36, 41); e.imageSmoothingQuality = 'high'; e.globalAlpha = 0.6; e.drawImage(a, 0, 0, 500, 563); e.globalAlpha = 1; e.drawImage(FN, 0, 0, 500, 563); FK = c; } const N = FW / 2, S = 500, T = 563, x0 = fx0(), a = env.reduced ? 0 : 1, yy = Math.sin(now / 760) * 4 * a, kt = Math.sin(now / 1130) * 0.020 * a; ng.globalAlpha = fa;
+for (let i = 0; i < N; i++) { const u = i * 2, dy = yy + (u - FW / 2) * kt, p = kabe(x0 + u, FY + dy), q = kabe(x0 + u + 2, FY + dy), b = kabe(x0 + u, FY + FH + dy), l = Math.round(p[0] - FC[0]), r = Math.round(q[0] - FC[0]); if (r <= l || l > FC[2]) continue; ng.drawImage(FK, i / N * S, 0, S / N, T, l, p[1] - FC[1], r - l, b[1] - p[1]); }
 }
 function niji(am) {
 const nokori = done || g > 0, nb = clamp(Math.abs(om) * 0.010, 0, 0.17) * (om < 0 ? -1 : 1);
@@ -47,16 +55,21 @@ hg.globalAlpha = clamp(a, 0, 1); hg.setTransform((v[0] - r[0]) / SW, (v[1] - r[1
 hg.setTransform(1, 0, 0, 1, 0, 0); hg.globalAlpha = 1;
 }
 function atsumaru() {
-if (g <= 0.001 || fade <= 0.01 || !Z) return;
+if (g <= 0.001 || fade <= 0.01 || !ZF) return;
 for (let i = 0; i < HK.length; i++) {
 if (!(i % 3)) continue; const b = HK[i], f = b.f + th, hit = ataru(ray(f, b.e)); if (!hit[1]) continue;
 const v = ray(f, b.e), mado = hit[1] === MEN[0] && Math.abs(C[0] + v[0] * hit[0] + 0.425) < 0.83 && Math.abs(C[1] + v[1] * hit[0] - 1.6) < 0.8;
 for (let j = 0; j < 7; j++) {
-const z = Z[j]; if (!z.length) continue; const T = z[(i * 5 + j) % z.length], u = ss(0, 1, clamp(g * 1.5 - ((i * 13 + j * 5) % 29) / 58, 0, 1)), q = j / 3 - 1, o = mado ? [X / 2, TY / 2] : utsusu(hit[1], f + Math.cos(b.p) * b.l * q, b.e + Math.sin(b.p) * b.l * q) || [270 + Math.sin(f) * 420, 270 - Math.sin(b.e) * 460];
-const fx = F[0] / 2 + Math.sin(i * 2.4) * 22, fy = F[1] / 2 + Math.cos(i * 2.4) * 22, x = mix(mix(o[0], fx, u), mix(fx, T[0], u), u), y = mix(mix(o[1], fy, u), mix(fy, T[1], u), u), r = mix(5.5, 4.6, u);
-if (x < -9 || y < -9 || x > CW + 9 || y > CW + 9) continue; hg.globalAlpha = fade * mix(0.9, 0.62, u) * ss(0, 0.06, g) * (x > 35 && x < 250 && y > 105 && y < 314 ? 0.3 : 1); hg.drawImage(tsubu[j], x - r, y - r, r * 2, r * 2);
+const z = ZF[j]; if (!z.length) continue; const T = z[(i * 5 + j) % z.length], u = ss(0, 1, clamp(g * 1.5 - ((i * 13 + j * 5) % 29) / 58, 0, 1)), q = j / 3 - 1, o = mado ? [X / 2, TY / 2] : utsusu(hit[1], f + Math.cos(b.p) * b.l * q, b.e + Math.sin(b.p) * b.l * q) || [270 + Math.sin(f) * 420, 270 - Math.sin(b.e) * 460];
+const a = i * 2.4 + u * 5, fx = 345 + Math.sin(a) * 70, fy = 175 + Math.cos(a) * 58, x = mix(mix(o[0], fx, u), mix(fx, T[0] / 2, u), u), y = mix(mix(o[1], fy, u), mix(fy, T[1] / 2, u), u), r = mix(5.5, 4.4, u);
+if (x < -9 || y < -9 || x > CW + 9 || y > CW + 9) continue; hg.globalAlpha = fade * mix(0.9, 0.7, u) * ss(0, 0.06, g) * (x > 35 && x < 250 && y > 105 && y < 314 ? 0.3 : 1); hg.drawImage(tsubu[j], x - r, y - r, r * 2, r * 2);
 }
 }
+hg.globalAlpha = 1;
+}
+function nokosu() {
+if (ato <= 0.01 || !Z || !Z.length) return; const x0 = fx0(), n = Math.min(720, Z.length);
+for (let i = 0; i < n; i++) { const T = Z[i], u = clamp((x0 - T[0] + 34 - (i % 7) * 5) / 66, 0, 1); if (u <= 0) continue; const e = ss(0, 1, u), q = kabe(x0 + 10 + (i % 11) * 12, 300 + (i % 13) * 15), x = mix(q[0], T[0], e) / 2, y = (mix(q[1], T[1], e) - Math.sin(u * 3.14) * 34) / 2, j = clamp(Math.floor((T[1] - 136) / 226 % 1 * 7), 0, 6), r = mix(5, 3.8, e); hg.globalAlpha = ato * ss(0, 0.5, u) * 0.7; hg.drawImage(tsubu[j], x - r, y - r, r * 2, r * 2); }
 hg.globalAlpha = 1;
 }
 function tama(x, y, r, t) { const p = TAU / d.hen, u = ((t % p) + p) % p, i = Math.min(NK - 1, Math.floor(u / p * NK)), S = TM.naturalHeight, w = r * 1.13; kg.drawImage(TM, i * S, 0, S, S, x - w, y - w, w * 2, w * 2); }
@@ -72,39 +85,40 @@ tama(cx, EY + ER + 22, 16, th + 0.2); tama(cx, TY, TR, th); tama(cx, TY + TR + 2
 function draw() {
 if (!ok) return;
 hg.globalCompositeOperation = 'source-over'; hg.clearRect(0, 0, CW, CW); hg.globalCompositeOperation = 'lighter';
-niji(ryo); atsumaru(); tsurushi();
+niji(ryo); atsumaru(); nokosu(); tsurushi(); fune(performance.now());
 }
 
 const susumu = () => { if (!pend) return; pend = false; env.go(); };
 function koma(now) {
 raf = 0; const dt = clamp((now - last) / 1000, 0, 0.06); last = now;
 if (!drag || drag.step === 2) { th += om * dt; om *= Math.exp(-dt * (mode === 'yowai' ? 0.62 : mode === 'tomaru' ? 2.2 : 0.75)); }
-if (mode === 'tsuyoi' && pend && Math.abs(om) < 2.1) { mode = 'tomaru'; susumu(); }
+if (mode === 'tsuyoi' && Math.abs(om) < 3.4) { mode = 'funa'; t0 = now; yomu(); env.play('kirarin', 0.8); }
 if (!drag && Math.abs(om) < 0.16) om = 0.16 * (om < 0 ? -1 : 1) * Math.cos(now / 2600);
-if (mode === 'atsume') { const u = clamp((now - t0) / 1000, 0, 1); g = mix(g0, 1, ss(0, 1, u)); if (u >= 1) { mode = 'owari'; done = true; t0 = now; susumu(); } }
-else if (mode === 'misete') { const u = clamp((now - t0) / 2100, 0, 1); g = u; F = [mix(300, 720, u), mix(560, 380, u)]; if (u >= 1) { mode = 'owari'; done = true; t0 = now; susumu(); } }
-else if (mode === 'modoru') { g = Math.max(0, g - dt * 1.8); if (!g) mode = 'tomaru'; }
-if (mode === 'owari') fade = 1 - ss(250, 1150, now - t0);
+if (mode === 'funa') { om *= Math.exp(-dt * 1.6); const u = clamp((now - t0) / 1900, 0, 1); g = u; fa = ss(0.72, 1, u); if (u >= 1) { mode = 'ukabu'; t0 = now; susumu(); } }
+else if (mode === 'ukabu') fade = 1 - ss(0, 700, now - t0);
+else if (mode === 'okuru') { const u = clamp((now - t0) / (2300 * (1 - p0) + 200), 0, 1); fp = mix(p0, 1, u < 0.5 ? 2 * u * u : 1 - 2 * (1 - u) * (1 - u)); if (u >= 1) { mode = 'owari'; done = true; t0 = now; susumu(); } }
+else if (mode === 'modoru') { fp = Math.max(0, fp - dt * 0.9); if (!fp) mode = 'ukabu'; }
+if (mode === 'owari') ato = 1 - ss(250, 1150, now - t0);
 draw(); tsugi();
 }
-const isogu = () => drag || Math.abs(om) > 0.6 || /atsume|misete|modoru/.test(mode) || (mode === 'owari' && fade > 0);
-function tsugi() { if (raf || env.reduced || !ok) return; raf = 1; setTimeout(() => requestAnimationFrame(koma), isogu() ? 20 : 75); }
+const isogu = () => drag || Math.abs(om) > 0.6 || /funa|okuru|modoru/.test(mode) || (mode === 'ukabu' && fade > 0) || (mode === 'owari' && ato > 0);
+function tsugi() { if (raf || env.reduced || !ok) return; raf = 1; setTimeout(() => requestAnimationFrame(koma), isogu() ? 20 : fa ? 45 : 75); }
 function hajiku(v, step) { const s = v < 0 ? -1 : 1, lo = step ? 12 : 5.5; om = s * clamp(Math.abs(v), lo, step ? 19 : 9); ryo = 1; kazu = step ? 1.2 : 0.62; mode = step ? 'tsuyoi' : 'yowai'; env.play('garasu', step ? 1.12 : 0.94); if (step) setTimeout(() => env.play('chin', 1.5), 240); }
-Promise.all([EN.decode(), TM.decode()]).catch(() => {}).then(() => { ok = true; last = performance.now(); draw(); tsugi(); });
+Promise.all([EN.decode(), TM.decode(), FN.decode()]).catch(() => {}).then(() => { ok = true; last = performance.now(); draw(); tsugi(); });
 return {
-ready(step) { if (step === 2) moji(); },
+ready(step) { if (step === 1) setTimeout(yomu, 400); },
 down(step, x, y) { drag = { step, x, y, px: x, t: performance.now(), v: 0, n: 0 }; if (step < 2) om *= 0.2; },
 move(step, x, y) {
 if (!drag || pend || step !== drag.step) return; const now = performance.now();
 if (step < 2) { const q = (x - drag.px) * 10.8 / (ER * 0.8), dt = Math.max(8, now - drag.t) / 1000; th += q; drag.v = mix(drag.v, q / dt, 0.5); om = clamp(drag.v, -8, 8); ryo = Math.max(ryo, mix(0.45, 1, clamp(Math.abs(x - drag.x) / 12, 0, 1))); drag.px = x; drag.t = now; const k = Math.floor(Math.abs(x - drag.x) / 7); if (k > drag.n) { drag.n = k; env.play('chin', [1, 1.12, 1.26, 1.5][k % 4]); } return; }
-if (mode === 'atsume' || mode === 'owari') return; moji(); mode = 'hiku'; F = [x * 10.8, y * 10.8]; g = Math.max(g * 0.9, clamp(Math.hypot(x - drag.x, y - drag.y) / 44, 0, 0.82)); const k = Math.floor(g * 9); if (k > drag.n) { drag.n = k; env.play('chin', [1, 1.12, 1.26, 1.5, 1.68, 2][k % 6]); }
+if (mode === 'okuru' || mode === 'owari') return; mode = 'hiku'; fade = 0; ato = 1; fp = clamp((x - drag.x) * 10.8 / SUSUMU, 0, 0.94); const k = Math.floor(fp * 9); if (k > drag.n) { drag.n = k; env.play('chin', [1, 1.12, 1.26, 1.5, 1.68, 2][k % 6]); }
 },
 up(step, x, y, was) {
 const q = drag; drag = null; if (!was || !q || q.step !== step) return false; if (pend) return true;
 if (step < 2) { hajiku(Math.abs(q.v) > 0.5 ? q.v : x - q.x, step); pend = true; if (!step) setTimeout(susumu, 900); return true; }
-if (mode !== 'hiku') return true; if (g > 0.3) { mode = 'atsume'; g0 = g; t0 = performance.now(); pend = true; } else mode = 'modoru'; return true;
+if (mode !== 'hiku') return true; if (fp > 0.22) { mode = 'okuru'; p0 = fp; t0 = performance.now(); pend = true; } else mode = 'modoru'; return true;
 },
-auto(step) { drag = null; if (pend) return; pend = true; if (step < 2) { hajiku(step ? 15 : 7, step); if (!step) setTimeout(susumu, 1300); return; } moji(); mode = 'misete'; t0 = performance.now(); env.play('chin', 1.26); },
-finish() { om = 0; g = 1; fade = 0; done = true; kazu = 1.2; ryo = 1; th = 0.12; draw(); },
+auto(step) { drag = null; if (pend) return; pend = true; if (step < 2) { hajiku(step ? 15 : 7, step); if (!step) setTimeout(susumu, 1300); return; } yomu(); mode = 'okuru'; p0 = fp; ato = 1; fade = 0; fa = 1; t0 = performance.now(); env.play('chin', 1.26); },
+finish() { om = 0; g = 1; fade = 0; ato = 0; fa = 1; fp = 1; done = true; mode = 'owari'; t0 = -9999; kazu = 1.2; ryo = 1; th = 0.12; draw(); },
 };
 }
