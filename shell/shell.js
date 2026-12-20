@@ -14,7 +14,7 @@ const REDUCED = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const TEST = /[?&]t=1(&|$)/.test(location.search);
 const LINE_UA = /Line\//i.test(navigator.userAgent);
 const WD = ['日', '月', '火', '水', '木', '金', '土'];
-const state = { card: null, raw: '', sample: true, mine: false, revealed: false, gimDone: false, omk: null, slipTaken: false, design: null, set: null, edKeep: false, edKind: 'g', lastCard: null, soundHinted: false };
+const state = { card: null, raw: '', sample: true, mine: false, revealed: false, gimDone: false, omk: null, design: null, set: null, edKeep: false, edKind: 'g', lastCard: null, soundHinted: false };
 let gim = null, tt = 0, boxes = {};
 
 function toast(msg) { const t = $('toast'); put(t, msg); t.classList.add('show'); clearTimeout(tt); tt = setTimeout(() => t.classList.remove('show'), 2400); }
@@ -73,6 +73,13 @@ b.dataset.dir = d;
 b.style.left = (d === 'r' ? ax + sw / 2 : d === 'l' ? ax - sw / 2 : ax) + '%';
 b.style.top = (d[0] === 'u' ? ay - sh / 2 : d[0] === 'd' ? ay + sh / 2 : ay) + '%';
 }
+}
+
+function fukidasu(s) {
+const b = $('omkBubble'), d = b.dataset.dir || '', W = $('stage').clientWidth; put(b, s);
+const w = b.offsetWidth, x = b.offsetLeft + (d === 'r' ? 14 : d === 'l' ? -w - 14 : d[1] === 'r' ? -22 : 22 - w), yori = Math.max(2 - x, Math.min(0, W - 2 - x - w));
+if (!d[1] && yori) put(b, s.replace(/^おみくじ[、を]/, '$&\n'));
+b.style.setProperty('--yori', (d[1] ? yori : 0) + 'px');
 }
 
 function dateText(c) {
@@ -159,13 +166,10 @@ const allowed = state.set.purposes.concat(['r']);
 const ok = !!c && allowed.includes(c.p);
 state.raw = ok ? raw : ''; state.mine = ok && mineKey() === OMK.keyOf(raw);
 renderCard(ok ? c : sampleCard('g'), !ok); linkList();
-state.omk = omkKey() ? OMK.recall(omkKey()) : null;
-showBadge();
 }
 const MINE_KEY = 'cards-mine-v1';
 const mineKey = () => { try { return sessionStorage.getItem(MINE_KEY); } catch (e) { return null; } };
-const linkList = () => { $('toList').href = '../index.html' + (state.raw ? '#c=' + state.raw : ''); };
-const omkKey = () => (state.raw ? OMK.keyOf(state.raw + '|' + state.design.id) : '');
+const linkList = () => { for (const a of document.querySelectorAll('.tolist')) a.href = '../index.html' + (state.raw ? '#c=' + state.raw : ''); };
 function sampleCard(p) {
 const ex = Object.assign({ p }, state.set.examples[p] || {});
 if (ex.d === 'next-jan-3') { const now = new Date(); let y = now.getFullYear(); if (now > new Date(y, 0, 3, 23, 59)) y += 1; ex.d = y + '-01-03'; }
@@ -178,33 +182,30 @@ reveal(true);
 const s = $('omkSlip');
 loadKami();
 $('nextBox').hidden = others().length === 0; $('btnAgain').hidden = false;
-if (!state.slipTaken) { s.hidden = false; $('omkBubble').hidden = false; if (!REDUCED && !s.classList.contains('own')) s.animate([{ opacity: 0, transform: 'translate(-50%,-90%) rotate(-30deg)' }, { opacity: 1, transform: s.style.transform || 'translate(-50%,-50%) rotate(-10deg)' }], { duration: 420, easing: 'cubic-bezier(.3,1.4,.5,1)' }); }
+s.hidden = false; $('omkBubble').hidden = false; fukidasu('おみくじ、どうぞ');
+if (!REDUCED && !s.classList.contains('own')) s.animate([{ opacity: 0, transform: 'translate(-50%,-90%) rotate(-30deg)' }, { opacity: 1, transform: s.style.transform || 'translate(-50%,-50%) rotate(-10deg)' }], { duration: 420, easing: 'cubic-bezier(.3,1.4,.5,1)' });
+sasou();
 }
-function showBadge() {
-const r = state.omk; $('omkBadge').hidden = !r;
-if (r) put($('omkBadgeL'), OMK.LEVELS[r.level]);
+function sasou() {
+const b = $('btnNext'), o = new IntersectionObserver((es) => { if (es.some((e) => e.isIntersecting)) { o.disconnect(); b.classList.add('sasou'); } }, { threshold: 1 });
+o.observe(b);
 }
 function openOmikuji() {
-SND.unlock();
-const key = omkKey();
-const W = omkWords();
-let res = key ? OMK.recall(key) : null; const again = !!res;
-if (!res) { res = OMK.draw(W); if (key) OMK.remember(key, res); }
-state.omk = res; state.slipTaken = true;
+SND.unlock(); mamoru();
+const W = omkWords(), res = state.omk || (state.omk = OMK.draw(W));
 const level = OMK.LEVELS[res.level], list = W[level] || [''], word = list[res.word % list.length];
 put($('omkL'), level); put($('omkW'), word);
 dressOmikuji();
 const tv = state.design.trivia || [], t = tv.length ? tv[res.word % tv.length] : null;
 $('omkT').hidden = !t;
 if (t) { put($('omkTa'), t.a); put($('omkTs'), (t.src || '') + (t.checked ? '' : '（試作の文・出典の確認前）')); }
-put($('omkN'), state.sample ? '見本なので、何度でも引けます（ためし引き）。' : again ? 'この絵のおみくじは、もう引いたよ。結果は前と同じです。' : 'おみくじは、1つの絵で1回。ほかの絵では、また引けます。');
-$('omkSlip').hidden = true; $('omkBubble').hidden = true;
+put($('omkBadgeL'), level); $('omkBadge').hidden = false;
+fukidasu('おみくじを見返す'); $('omkSlip').setAttribute('aria-label', 'おみくじを見返す'); $('omkSlip').classList.add('mita');
 $('omkBack').hidden = false; $('omk').hidden = false;
 const os = (state.design.omikuji || {}).snd;
 SND.play('paper'); setTimeout(() => SND.play(SND.NAMES.includes(os) ? os : 'chime'), 260);
 if (!REDUCED) $('omk').animate([{ transform: 'translate(-50%,-50%) scale(.3,.06)', opacity: 0.4 }, { transform: 'translate(-50%,-50%) scale(1,.06)', opacity: 1, offset: 0.35 }, { transform: 'translate(-50%,-50%) scale(1,1)', opacity: 1 }], { duration: 560, easing: 'ease-out' });
 $('omkX').focus({ preventScroll: true });
-showBadge();
 }
 function omkWords() {
 const w = (state.design.omikuji || {}).words;
@@ -238,20 +239,21 @@ put($('omkH'), typeof o.dai === 'string' && o.dai.length > 0 && o.dai.length <= 
 }
 function closeOmikuji() { $('omk').hidden = true; $('omkBack').hidden = true; SND.play('tap'); }
 
-const SEEN_KEY = 'cards-seen-v1', FIRST_KEY = 'cards-first-v1';
+const SEEN_KEY = 'cards-seen-v1', FIRST_KEY = 'cards-first-v1', SAKKI_KEY = 'cards-sakki-v1';
 const seen = () => { try { const a = JSON.parse(localStorage.getItem(SEEN_KEY) || '[]'); return Array.isArray(a) ? a.filter((x) => SAFE_ID.test(x)).slice(-200) : []; } catch (e) { return []; } };
 const allIds = () => (Array.isArray(state.set.ids) ? state.set.ids.filter((x) => typeof x === 'string' && SAFE_ID.test(x)) : []);
 const others = () => allIds().filter((x) => x !== state.design.id);
 const part = (id) => [id.split('-')[0].replace(/[0-9]+$/, ''), id.split('-').pop()];
 function markSeen() {
 const a = seen().filter((x) => x !== state.design.id); a.push(state.design.id);
-try { localStorage.setItem(SEEN_KEY, JSON.stringify(a)); } catch (e) {}
+try { localStorage.setItem(SEEN_KEY, JSON.stringify(a)); localStorage.removeItem('cards-omikuji-v1'); } catch (e) {}
 const n = new Set(a.filter((x) => allIds().includes(x))).size, all = allIds().length;
+if (n >= all) put($('nextS'), 'もういちど、いろいろ見る？');
 put($('nextNote'), n >= all ? 'ぜんぶの絵を見ました。ありがとう！' : '同じことばが、ちがう絵で届きます（' + n + '／' + all + '）');
 }
 function pickNext() {
 const done = new Set(seen()), [z, h] = part(state.design.id); let pool = others().filter((x) => !done.has(x));
-if (!pool.length) pool = others();
+if (!pool.length) { try { localStorage.setItem(SEEN_KEY, JSON.stringify([state.design.id])); } catch (e) {} pool = others(); }
 const far = pool.filter((x) => { const [z2, h2] = part(x); return z2 !== z && h2 !== h; });
 if (far.length) pool = far;
 return pool[Math.floor(Math.random() * pool.length)];
@@ -262,10 +264,32 @@ SND.unlock(); SND.play('paper'); document.documentElement.dataset.saru = '1';
 setTimeout(iku, REDUCED ? 0 : 320);
 }
 const mouichido = () => saru(() => { history.scrollRestoration = 'manual'; location.reload(); });
-function goTo(id) {
-if (!id) return;
-const u = '../' + id + '/index.html' + (TEST ? '?t=1' : '') + (state.raw ? '#c=' + state.raw : '');
-saru(() => { location.href = u; });
+const linkTo = (id) => '../' + id + '/index.html' + (TEST ? '?t=1' : '') + (state.raw ? '#c=' + state.raw : '');
+function goTo(id) { if (id) saru(() => { location.href = linkTo(id); }); }
+function mamoru() {
+if (history.state && history.state.naka) return;
+try { history.replaceState({ moto: 1 }, ''); history.pushState({ naka: 1 }, ''); state.saki = false; } catch (e) {}
+}
+function modotta() {
+if (!history.state || !history.state.moto) return;
+const h = state.raw ? '#c=' + state.raw : ''; state.saki = false;
+if (location.hash !== h) history.replaceState(history.state, '', location.pathname + location.search + h);
+if (!tojiru() && state.sawatta && !state.gimDone) toast('いまの絵のままです。\n前へもどる時は、もういちど「戻る」'); else if (!state.tojita) history.back();
+}
+function tojiru() {
+const f = !$('omk').hidden ? closeOmikuji : !$('bgmBox').hidden ? closeBgm : !editor().hidden ? closeEditor : null;
+state.tojita = !!f; if (f) f(); return !!f;
+}
+const sakkiKaku = (id) => { try { sessionStorage.setItem(SAKKI_KEY, id); } catch (e) {} };
+function sakkiYomu(modotta) {
+let id = ''; try { id = sessionStorage.getItem(SAKKI_KEY) || ''; } catch (e) {}
+sakkiKaku(state.design.id); if (!modotta) return;
+state.saki = true; state.sakki = id; $('btnSakki').hidden = id === state.design.id || !allIds().includes(id);
+}
+let sakkiT = 0;
+function sakkiHe() {
+sakkiKaku(state.sakki); if (!state.saki) { goTo(state.sakki); return; }
+saru(() => { history.forward(); sakkiT = setTimeout(() => { location.href = linkTo(state.sakki); }, 800); });
 }
 function setupNext() {
 let first = null;
@@ -274,8 +298,10 @@ if (!first || first.raw !== state.raw || !SAFE_ID.test(first.id || '')) { first 
 $('btnNext').addEventListener('click', () => goTo(pickNext())); $('btnAgain').addEventListener('click', mouichido);
 $('btnFirst').hidden = first.id === state.design.id || !allIds().includes(first.id);
 $('btnFirst').addEventListener('click', () => goTo(first.id));
-addEventListener('pageshow', () => { state.leaving = false; delete document.documentElement.dataset.saru; });
-markSeen();
+$('btnSakki').addEventListener('click', sakkiHe); addEventListener('popstate', modotta);
+addEventListener('pagehide', () => clearTimeout(sakkiT));
+addEventListener('pageshow', (e) => { state.leaving = false; delete document.documentElement.dataset.saru; if (e.persisted) { markSeen(); sakkiYomu(true); } });
+markSeen(); sakkiYomu((performance.getEntriesByType('navigation')[0] || {}).type === 'back_forward');
 }
 
 const TE_WORD = { hiku: 'ひいて', mawasu: 'まわして', furu: 'ふって', fuku: 'こすって', nuru: 'なでて', sagasu: 'さわって', waza: 'さわって' };
@@ -333,7 +359,7 @@ f.elements.m.placeholder = greet ? (state.set.defaults[state.edKind] || {}).m ||
 }
 function fillForm(c) { setKind(c.p === 'r' ? 'i' : c.p); const f = editor(); for (const k of PURPOSE_KEYS.i) { const x = f.elements[k]; if (!x || k === 'p') continue; if (k === 'rp') x.checked = c[k] === '1'; else x.value = c[k] || ''; } }
 function readForm() { const f = editor(), o = { p: state.edKind }; for (const k of PURPOSE_KEYS.i) { const x = f.elements[k]; if (!x || k === 'p') continue; o[k] = k === 'rp' ? (x.checked ? '1' : '') : x.value; } return clean(o); }
-function openSheet(sh, back) { back.hidden = false; sh.hidden = false; void sh.offsetWidth; sh.classList.add('open'); }
+function openSheet(sh, back) { mamoru(); back.hidden = false; sh.hidden = false; void sh.offsetWidth; sh.classList.add('open'); }
 function closeSheet(sh, back) { sh.classList.remove('open'); back.hidden = true; setTimeout(() => { sh.hidden = true; }, 360); }
 function openEditor(src) {
 SND.unlock(); SND.play('tap');
@@ -347,9 +373,9 @@ openSheet(editor(), $('edBack')); editor().elements.t.focus({ preventScroll: tru
 const shareUrl = (c) => location.href.split('#')[0].split('?')[0] + '#c=' + Card.encode(c);
 const shareText = (c) => titleOf(c) + '\n' + (state.set.share[c.p] || '');
 function jibunNo(c) {
-try { history.replaceState(null, '', '#c=' + Card.encode(c)); } catch (e) {}
+try { history.replaceState(history.state, '', '#c=' + Card.encode(c)); } catch (e) {}
 state.mine = true; state.raw = Card.rawFromHash(location.hash); try { sessionStorage.setItem(MINE_KEY, OMK.keyOf(state.raw)); } catch (e) {}
-linkList(); renderCard(c, false); state.omk = OMK.recall(omkKey()); showBadge();
+linkList(); renderCard(c, false);
 }
 function closeEditor() { const c = readForm(); if (!state.edKeep && hasBody(c)) jibunNo(c); closeSheet(editor(), $('edBack')); }
 function onSubmit(e) {
@@ -431,11 +457,12 @@ const at = (e) => [(e.clientX - rect.left) / rect.width * 100, (e.clientY - rect
 stage.addEventListener('pointerdown', (e) => {
 if (down && !e.isPrimary) return;
 down = [e.clientX, e.clientY]; swiped = false; rect = stage.getBoundingClientRect();
-if (gim && !e.target.closest('#omkSlip')) { SND.unlock(); $('hint').hidden = true; gim.down(...at(e)); try { stage.setPointerCapture(e.pointerId); } catch (er) {} }
+if (gim && !e.target.closest('#omkSlip,#omkBubble')) { SND.unlock(); $('hint').hidden = true; gim.down(...at(e)); try { stage.setPointerCapture(e.pointerId); } catch (er) {} }
 });
 stage.addEventListener('pointermove', (e) => { if (down && e.isPrimary && gim) gim.move(...at(e)); });
 stage.addEventListener('pointerup', (e) => {
 if (!down || !e.isPrimary) return;
+if (gim && !state.gimDone) { state.sawatta = true; mamoru(); }
 const used = gim ? gim.up(...at(e)) : false, far = Math.hypot(e.clientX - down[0], e.clientY - down[1]) > 24;
 if (used) swiped = true;
 else if (far && !e.target.closest('#omkSlip')) { swiped = true; touchStage(); }
@@ -443,12 +470,11 @@ down = null;
 });
 stage.addEventListener('pointercancel', (e) => { if (down && gim) gim.up(...at(e)); down = null; swiped = true; });
 stage.addEventListener('click', (e) => {
-if (e.target.closest('#omkSlip')) return;
+if (e.target.closest('#omkSlip,#omkBubble')) return;
 if (swiped) { swiped = false; return; }
 touchStage();
 });
-$('omkSlip').addEventListener('click', (e) => { e.stopPropagation(); openOmikuji(); });
-$('omkAgain').addEventListener('click', openOmikuji);
+for (const n of ['omkSlip', 'omkBubble', 'omkAgain']) $(n).addEventListener('click', openOmikuji);
 $('omkX').addEventListener('click', closeOmikuji); $('omkBack').addEventListener('click', closeOmikuji);
 $('btnRead').addEventListener('click', () => { SND.unlock(); SND.play('tap'); reveal(true); });
 $('btnSnd').addEventListener('click', () => { SND.unlock(); const on = !SND.isOn(); SND.setOn(on); $('btnSnd').setAttribute('aria-pressed', String(on)); if (on) SND.play('tap'); startBgm(); syncBgm(); toast(on ? '音：オン\n（音が出ない時は、マナーモードを解除してね）' : '音：オフ'); });
@@ -471,9 +497,9 @@ location.href = '../../yotei/#d=' + Bundle.encode({ at: '', n: '', items: [{ d: 
 } catch (er) { toast('送る予定のページを開けませんでした'); }
 });
 $('shNative').addEventListener('click', () => { const c = state.lastCard || state.card || {}; if (navigator.share) navigator.share({ title: titleOf(c), text: state.set.share[c.p] || '', url: $('edUrl').value }).catch(() => {}); });
-$('btnForget').addEventListener('click', () => { OMK.forgetAll(); try { localStorage.removeItem(SEEN_KEY); } catch (e) {} state.omk = null; showBadge(); toast('記録を消しました'); });
+$('btnForget').addEventListener('click', () => { try { localStorage.removeItem(SEEN_KEY); } catch (e) {} toast('記録を消しました'); });
 if (LINE_UA) { $('lineBox').hidden = false; $('btnReopen').addEventListener('click', () => { SND.play('tap'); const u = new URL(location.href); u.searchParams.set('openExternalBrowser', '1'); location.href = u.href; }); }
-document.addEventListener('keydown', (e) => { if (e.key !== 'Escape') return; if (!$('omk').hidden) closeOmikuji(); else if (!$('bgmBox').hidden) closeBgm(); else if (!editor().hidden) closeEditor(); });
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape') tojiru(); });
 setupSound(); setupNext();
 window.addEventListener('hashchange', loadFromHash);
 }

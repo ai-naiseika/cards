@@ -5,10 +5,10 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; media-src 'self'; font-src 'self'; connect-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'; worker-src 'none'; require-trusted-types-for 'script'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>正月のカード ─ 鏡開き（筆ペンの落書き）</title>
-<meta name="description" content="お餅をたたいた所から、毎回ちがうひびが走って、ぱかっと開く。その形のかけらが、お汁粉のお椀へ。筆ペンの正月のカードです。">
+<meta name="description" content="お餅をたたいた所から、毎回ちがうひびが走って、ぱかっと開く。七輪で裏返すと、ぷくっとふくらんで、お汁粉のお椀へ。筆ペンの正月のカードです。">
 <meta property="og:type" content="website">
 <meta property="og:title" content="正月のカード ─ 鏡開き（筆ペンの落書き）">
-<meta property="og:description" content="お餅をたたいた所から、毎回ちがうひびが走って、ぱかっと開く。その形のかけらが、お汁粉のお椀へ。筆ペンの正月のカードです。">
+<meta property="og:description" content="お餅をたたいた所から、毎回ちがうひびが走って、ぱかっと開く。七輪で裏返すと、ぷくっとふくらんで、お汁粉のお椀へ。筆ペンの正月のカードです。">
 <meta property="og:url" content="https://ai-naiseika.github.io/cards/shogatsu/kagami-06-fudepen/">
 <meta property="og:image" content="https://ai-naiseika.github.io/cards/shogatsu/kagami-06-fudepen/og.jpg">
 <meta property="og:image:width" content="1200">
@@ -27,6 +27,7 @@
   <header class="top">
     <p class="kicker" id="kicker">New Year Card</p>
     <div class="tops">
+    <a id="toList" class="chip tolist" href="../index.html"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M1 1h6v6H1zM9 1h6v6H9zM1 9h6v6H1zM9 9h6v6H9z" fill="currentColor"/></svg>一覧</a>
     <button id="btnBgm" class="round" type="button" hidden aria-haspopup="dialog" aria-label="BGM をえらぶ">
       <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M7.2 13V4.6l8.6-1.8v8.4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><ellipse cx="5.2" cy="13.3" rx="2.4" ry="1.9" fill="currentColor"/><ellipse cx="13.8" cy="11.4" rx="2.4" ry="1.9" fill="currentColor"/></svg>
     </button>
@@ -44,7 +45,7 @@
     <button id="omkSlip" class="slip" type="button" hidden aria-label="おみくじを引く"><span class="band"></span></button>
   </section>
 
-  <p class="readnow"><button id="btnRead" class="linkbtn" type="button">すぐ読む</button><button id="btnAgain" class="chip" type="button" hidden>はじめから、もう一度</button></p>
+  <p class="readnow"><button id="btnSakki" class="chip" type="button" hidden>さっき見ていた絵へ ›</button><button id="btnRead" class="linkbtn" type="button">すぐ読む</button><button id="btnAgain" class="chip" type="button" hidden>はじめから、もう一度</button></p>
 
   <article id="card" class="card" hidden aria-labelledby="ttl">
     <p class="sample" id="sampleTag" hidden>見本</p>
@@ -55,8 +56,9 @@
   </article>
 
   <div class="next" id="nextBox" hidden>
-    <button id="btnNext" class="pump" type="button">ほかの絵でも見る ›</button>
+    <button id="btnNext" class="pump" type="button"><b id="nextS">もっと他のもあるよ！</b><span>ほかの絵でも見る ›</span></button>
     <p id="nextNote"></p>
+    <p><a class="tolist" href="../index.html">ぜんぶの絵を、一覧で見る ›</a></p>
     <button id="btnFirst" class="linkbtn" type="button" hidden>‹ はじめにもらった絵へ</button>
   </div>
 
@@ -68,17 +70,16 @@
     <button id="btnBlank" class="linkbtn" type="button" hidden>白紙から書く</button>
   </div>
 
-  <div class="inline" id="lineBox" hidden>LINEの中で開いています。いつものブラウザで開きなおすと、カレンダーに入れる時などに使いやすくなります（おみくじの記録は、LINEの中とは別になります）。<button type="button" id="btnReopen">ブラウザで開きなおす</button></div>
+  <div class="inline" id="lineBox" hidden>LINEの中で開いています。いつものブラウザで開きなおすと、カレンダーに入れる時などに使いやすくなります（見た絵の記録は、LINEの中とは別になります）。<button type="button" id="btnReopen">ブラウザで開きなおす</button></div>
 
   <footer class="foot">
     <details class="terms">
       <summary>ご利用にあたって</summary>
       <p>本ツールのご利用は自己責任でお願いします。入力した内容は、あなたのスマホの中だけで処理され、サーバーには保存されません。ただし、作ったリンクの中には入力内容がそのまま入り、リンクを受け取った人には見えます。住所・電話番号など、見せたくない情報は入れないでください。</p>
-      <p>おみくじは遊びです。結果は、カードの中身から作った短い番号と一緒に、この端末にだけ残ります（カードの中身は残りません）。「ほかの絵でも見る」のために、見た絵の番号も、この端末にだけ残ります。吉の字の並び方は、神社によってちがいます。豆知識は公開されている資料をもとにしていますが、正確さを保証するものではありません。</p>
+      <p>おみくじは遊びです。結果は、どこにも残しません。「ほかの絵でも見る」と一覧の印に使う、見た絵の番号と、音の設定だけが、この端末に残ります（カードの中身は残りません）。吉の字の並び方は、神社によってちがいます。豆知識は公開されている資料をもとにしていますが、正確さを保証するものではありません。</p>
       <p>作ったカードを送ること、このページを人に紹介することは、ご自由にどうぞ。このページやプログラムをコピーして別の場所に置くこと、作り変えて配ることは禁止します。著作権は作者に帰属します。</p>
-      <p><button id="btnForget" class="linkbtn" type="button">おみくじと、見た絵の記録を消す</button></p>
+      <p><button id="btnForget" class="linkbtn" type="button">見た絵の記録を消す</button></p>
     </details>
-    <p class="credit"><a id="toList" href="../index.html">ほかの絵を見る ›</a></p>
     <p class="credit"><a id="credit" href="https://ai-naiseika.github.io/" rel="noopener noreferrer">制作：AI内製化工房 MITA ›</a></p>
   </footer>
 </main>
@@ -93,7 +94,7 @@
     <p id="omkTa"></p>
     <p class="omkTs" id="omkTs"></p>
   </div>
-  <p class="omkN" id="omkN"></p>
+  <p class="omkN">とじても、絵の中の札から見返せます。<br>はじめからやり直すと、引き直せます。</p>
   <button id="omkX" class="pump" type="button">とじる</button>
 </section>
 

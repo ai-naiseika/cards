@@ -1,0 +1,23 @@
+
+.list .lh{margin:6px 0 4px;font-size:24px;font-weight:900;color:var(--accent);letter-spacing:.04em}
+.list .lead{margin:0 0 6px;font-size:13.5px;line-height:1.8;color:var(--sub)}
+.mitabar{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:12px 0 0;font-size:14px;font-weight:800}
+.mitabar .chip{min-height:44px}
+.mitabar .chip[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:#fff}
+#sakki{display:inline-flex;align-items:center;min-height:44px;text-decoration:none}
+.grid a{position:relative}
+.grid .mita a::after,.grid .sakki a::after{content:"見た";position:absolute;right:14px;top:14px;padding:2px 10px;border-radius:999px;background:rgba(40,24,30,.78);color:#fff;font-size:12px;font-weight:800}
+.grid .sakki a::after{content:"さっきの絵";background:var(--accent)}
+.grid .sakki a{outline:3px solid var(--accent)}
+.list .jin{margin:18px 0 8px;font-size:14px;font-weight:900;color:var(--accent2);letter-spacing:.2em}
+.grid{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.grid li{min-width:0}
+.grid a{display:block;padding:8px 8px 10px;border-radius:18px;background:#fff;color:var(--ink);text-decoration:none;box-shadow:0 6px 16px rgba(140,80,120,.14)}
+.grid img{display:block;width:100%;height:auto;aspect-ratio:1/1;border-radius:12px;background:#f1dcff}
+.grid b{display:block;margin:8px 2px 2px;font-size:15px;font-weight:900}
+.grid small{display:block;margin:0 2px;font-size:11px;line-height:1.5;color:var(--sub);overflow-wrap:anywhere}
+@media (min-width:700px){.grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.sets{list-style:none;margin:14px 0 0;padding:0;display:grid;gap:12px}
+.sets a{display:block;padding:16px 18px;border-radius:18px;background:#fff;color:var(--ink);text-decoration:none;box-shadow:0 6px 16px rgba(140,80,120,.14)}
+.sets b{display:block;font-size:18px;font-weight:900;color:var(--accent)}
+.sets small{display:block;margin-top:2px;font-size:12px;color:var(--sub)}

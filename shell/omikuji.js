@@ -1,6 +1,5 @@
 export const LEVELS = ['大吉', '吉', '中吉', '小吉', '末吉'];
 const WEIGHTS = [16, 24, 20, 20, 20];
-const STORE = 'cards-omikuji-v1', KEEP = 160;
 
 function rnd() {
 try { const a = new Uint32Array(1); crypto.getRandomValues(a); return a[0] / 4294967296; } catch (e) { return Math.random(); }
@@ -16,20 +15,4 @@ let h = 0x811c9dc5;
 for (let i = 0; i < raw.length; i++) { h ^= raw.charCodeAt(i); h = Math.imul(h, 0x01000193) >>> 0; }
 return 'k' + h.toString(36);
 }
-function readAll() {
-try { const o = JSON.parse(localStorage.getItem(STORE) || '{}'); return o && typeof o === 'object' && !Array.isArray(o) ? o : {}; } catch (e) { return {}; }
-}
-export function recall(key) {
-const v = readAll()[key];
-return Array.isArray(v) && Number.isInteger(v[0]) && v[0] >= 0 && v[0] < LEVELS.length && Number.isInteger(v[1]) && v[1] >= 0 ? { level: v[0], word: v[1] } : null;
-}
-export function remember(key, res) {
-try {
-const o = readAll(); delete o[key]; o[key] = [res.level, res.word, Date.now()];
-const ks = Object.keys(o).sort((a, b) => (o[a][2] || 0) - (o[b][2] || 0));
-while (ks.length > KEEP) delete o[ks.shift()];
-localStorage.setItem(STORE, JSON.stringify(o));
-} catch (e) {}
-}
-export function forgetAll() { try { localStorage.removeItem(STORE); } catch (e) {} }
 export const KATA = ['kuwaeru', 'e'];
