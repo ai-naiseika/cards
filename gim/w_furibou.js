@@ -6,7 +6,7 @@ const FURI = 230, DERU = 8, ZENBU = 2, HIKAE = 1.1;
 export function create(env) {
 const view = document.createElement('canvas'), g = view.getContext('2d'), box = document.createElement('div'), im = (n) => env.layers[n].querySelector('img'), teI = im('te'), bu = im('bu'), moji = im('moji'), fuda = env.layers[env.d.mae];
 view.width = view.height = SZ; view.className = 'nuri'; box.className = 'layer full'; box.appendChild(view); env.stage.insertBefore(box, fuda); g.imageSmoothingQuality = 'high';
-const ban = [0, 1, 2, 4, 5, 6, 7, 9][Math.floor(Math.random() * 8)], yomu = Promise.all([teI, bu, moji].map((i) => (i.decode ? i.decode().catch(() => {}) : 0)));
+const ban = [0, 1, 2, 4, 5, 6, 7, 9][Math.floor(env.tane * 8)], yomu = Promise.all([teI, bu, moji].map((i) => (i.decode ? i.decode().catch(() => {}) : 0)));
 let T = 0, raf = 0, last = 0, te = [0, 0], moku = [0, 0], saki = null, michi = 0, kazu = 0, L = 34, v = 0, nuke = 0, zenbu = 0, sumi = 0, hitori = false, itsu = 0, dan = 0, shaka = [], ko = [], fudaT = 0, saware = false, machi = 0, hane = -9, oto = -9, nuX = 0, nuY = 0, kai = new Set();
 
 function part(n, x, y, s = 1, r = 0, a = 1, sx = 1) { const [bx, by, w, h, cx, cy] = Array.isArray(n) ? n : BU[n], k = bu.naturalWidth / 1080; if (!k || a <= 0 || s <= 0) return; g.save(); g.globalAlpha = a; g.translate(x, y); g.rotate(r); g.scale(s * sx, s); g.drawImage(bu, bx * k, by * k, w * k, h * k, bx - cx, by - cy, w, h); g.restore(); }

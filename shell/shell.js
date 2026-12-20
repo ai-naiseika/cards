@@ -11,7 +11,14 @@ const SAFE_ID = /^[a-z0-9-]{3,40}$/;
 const SAFE_NAME = /^[a-z0-9]{1,16}$/;
 const GIMMICKS = { butai: () => import('../gim/butai.js') };
 const pct = (v, n) => Array.isArray(v) && v.length === n && v.every((x) => Number.isFinite(x) && x >= -100 && x <= 200);
-const REDUCED = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const DETA_KEY = 'cards-deta-v1', koko = () => location.pathname + location.hash, MODORI = (performance.getEntriesByType('navigation')[0] || {}).type === 'back_forward';
+const KAERI = (() => {
+try {
+const [h, o] = JSON.parse(sessionStorage.getItem(DETA_KEY)); sessionStorage.removeItem(DETA_KEY);
+return MODORI && h === koko() && [o.level, o.word].every((n) => Number.isInteger(n) && n >= 0) && OMK.LEVELS[o.level] && o.tane >= 0 && o.tane < 1 ? o : null;
+} catch (e) { return null; }
+})();
+const REDUCED = !!KAERI || matchMedia('(prefers-reduced-motion: reduce)').matches;
 const TEST = /[?&]t=1(&|$)/.test(location.search);
 const LINE_UA = /Line\//i.test(navigator.userAgent);
 const WD = ['日', '月', '火', '水', '木', '金', '土'];
@@ -191,22 +198,35 @@ function sasou() {
 const b = $('btnNext'), o = new IntersectionObserver((es) => { if (es.some((e) => e.isIntersecting)) { o.disconnect(); b.classList.add('sasou'); } }, { threshold: 1 });
 o.observe(b);
 }
-function openOmikuji() {
-SND.unlock(); mamoru();
+function openOmikuji(shizuka) {
+const oto = shizuka !== true; if (oto) SND.unlock(); mamoru();
 const W = omkWords(), res = state.omk || (state.omk = OMK.draw(W));
 const level = OMK.LEVELS[res.level], list = W[level] || [''], word = list[res.word % list.length];
 put($('omkL'), level); put($('omkW'), word);
 dressOmikuji();
 const tv = state.design.trivia || [], t = tv.length ? tv[res.word % tv.length] : null;
 $('omkT').hidden = !t;
-if (t) { put($('omkTa'), t.a); put($('omkTs'), (t.src || '') + (t.checked ? '' : '（試作の文・出典の確認前）')); }
+if (t) { put($('omkTa'), t.a); shutten($('omkTs'), t); }
 put($('omkBadgeL'), level); $('omkBadge').hidden = false;
 fukidasu('おみくじを見返す'); $('omkSlip').setAttribute('aria-label', 'おみくじを見返す'); $('omkSlip').classList.add('mita');
 $('omkBack').hidden = false; $('omk').hidden = false;
 const os = (state.design.omikuji || {}).snd;
-SND.play('paper'); setTimeout(() => SND.play(SND.NAMES.includes(os) ? os : 'chime'), 260);
+if (oto) { SND.play('paper'); setTimeout(() => SND.play(SND.NAMES.includes(os) ? os : 'chime'), 260); }
 if (!REDUCED) $('omk').animate([{ transform: 'translate(-50%,-50%) scale(.3,.06)', opacity: 0.4 }, { transform: 'translate(-50%,-50%) scale(1,.06)', opacity: 1, offset: 0.35 }, { transform: 'translate(-50%,-50%) scale(1,1)', opacity: 1 }], { duration: 560, easing: 'ease-out' });
 $('omkX').focus({ preventScroll: true });
+}
+function shutten(box, t) {
+let s = t.src; put(box, '');
+for (const [na, u] of t.l || []) {
+const i = s.indexOf(na); if (i < 0 || !u.startsWith('https://')) continue;
+const a = ext(el('a', null, na + (u.endsWith('.pdf') ? '（PDF）' : ''))); a.href = u;
+a.addEventListener('click', () => {
+if (!matchMedia('(pointer: coarse)').matches) return;
+a.removeAttribute('target'); try { sessionStorage.setItem(DETA_KEY, JSON.stringify([koko(), Object.assign({ tane: state.tane }, state.omk)])); } catch (e) {}
+});
+box.append(s.slice(0, i), a); s = s.slice(i + na.length);
+}
+box.append(s + (t.checked ? '' : '（試作の文・出典の確認前）'));
 }
 function omkWords() {
 const w = (state.design.omikuji || {}).words;
@@ -301,8 +321,8 @@ $('btnFirst').hidden = first.id === state.design.id || !allIds().includes(first.
 $('btnFirst').addEventListener('click', () => goTo(first.id));
 $('btnSakki').addEventListener('click', sakkiHe); addEventListener('popstate', modotta);
 addEventListener('pagehide', () => clearTimeout(sakkiT));
-addEventListener('pageshow', (e) => { state.leaving = false; delete document.documentElement.dataset.saru; if (e.persisted) { markSeen(); sakkiYomu(true); } });
-markSeen(); sakkiYomu((performance.getEntriesByType('navigation')[0] || {}).type === 'back_forward');
+addEventListener('pageshow', (e) => { state.leaving = false; delete document.documentElement.dataset.saru; if (e.persisted) { markSeen(); sakkiYomu(true); try { sessionStorage.removeItem(DETA_KEY); } catch (er) {} } });
+markSeen(); sakkiYomu(MODORI);
 }
 
 const TE_WORD = { hiku: 'ひいて', mawasu: 'まわして', furu: 'ふって', fuku: 'こすって', nuru: 'なでて', sagasu: 'さわって', waza: 'さわって' };
@@ -509,7 +529,7 @@ if (!/[?&]openExternalBrowser=1/.test(location.search)) return;
 try { const u = new URL(location.href); u.searchParams.delete('openExternalBrowser'); history.replaceState(null, '', u.pathname + u.search + u.hash); } catch (e) {}
 }
 async function parts(d, layers) {
-const B = d.butai || {}, te = Array.isArray(B.te) ? B.te : [], kit = {}, stage = $('stage'), base = { stage, layers, boxes, play: SND.play, reduced: REDUCED };
+const B = d.butai || {}, te = Array.isArray(B.te) ? B.te : [], kit = {}, stage = $('stage'), base = { stage, layers, boxes, play: SND.play, reduced: REDUCED, tane: state.tane };
 const dots = /"fx":/.test(JSON.stringify(B)) || B.waza, rub = te.some((t) => t && (t.t === 'fuku' || t.t === 'nuru'));
 const [a, b, c] = await Promise.all([dots ? import('../gim/tsubu.js') : null, rub ? import('../gim/nuri.js') : null, SAFE_NAME.test(B.waza || '') ? import('../gim/w_' + B.waza + '.js') : null]);
 if (a) kit.tsubu = a.create(Object.assign({ furu: B.furu }, base));
@@ -521,7 +541,7 @@ async function boot() {
 removeOpenExternal();
 const [d, s] = await Promise.all([getJSON('design.json'), getJSON('../setsume.json')]);
 if (!SAFE_ID.test(d.id) || !GIMMICKS[d.shikake] || !OMK.KATA.includes(d.omikuji && d.omikuji.kata) || !Array.isArray(d.layers)) throw new Error('design.json がおかしい');
-state.design = d; state.set = s;
+state.design = d; state.set = s; state.tane = KAERI ? KAERI.tane : Math.random();
 if (/^[a-z]+$/.test(d.hyogen)) document.documentElement.dataset.hyogen = d.hyogen;
 put($('kicker'), s.kicker);
 const layers = buildStage(d); placeSlip(d);
@@ -529,6 +549,7 @@ const [mod, kit] = await Promise.all([GIMMICKS[d.shikake](), parts(d, layers)]);
 gim = mod.create(Object.assign({ layers, boxes, d: d.butai, reduced: REDUCED, play: SND.play, onDone: afterGimmick, yubi, fuda, dan: (n) => pageIro(d.iro, n), alpha: (n, o) => { layers[n].style.opacity = String(o); }, touch: (v) => { $('stage').style.touchAction = v || ''; } }, kit));
 if (REDUCED || !(d.butai.te && d.butai.te[0])) $('hint').hidden = false;
 loadFromHash(); setupUI();
+if (KAERI) { state.omk = KAERI; gim.tap(); openOmikuji(true); }
 window.__fcReady = true;
 if (TEST) window.__fc = { Card, clean, OMK, state, words: s.omikuji.words, gim: () => gim.state,
 bgm: () => ({ loaded: !!BGM, on: !!BGM && BGM.on, playing: !!BGM && BGM.playing, track: BGM ? BGM.track : '', medley: !!BGM && BGM.medley, n: BGM ? BGM.tracks.length : 0, ctx: SND.state() }) };
