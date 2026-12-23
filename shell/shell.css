@@ -189,6 +189,21 @@ html[data-iro] .stage::after{bottom:0;background:linear-gradient(0deg,var(--bg2)
 #btnNext.sasou{animation:sasou 1.5s ease-in-out .25s 3}
 @keyframes sasou{0%,60%,100%{transform:none}12%{transform:scale(1.04,.94)}26%{transform:translateY(-11px) rotate(-1.6deg)}38%{transform:scale(1.03,.96)}48%{transform:translateY(-4px) rotate(1deg)}}
 @media(prefers-reduced-motion:reduce){#btnNext.sasou{animation:none}}
+#nextBox{isolation:isolate}
+.next .f7sasoi{display:inline-block;max-width:100%;margin:12px 0 0;padding:7px 12px;border:1.5px solid #c9a24a;border-radius:12px;background:rgba(255,251,236,.92);color:#5a3d0c!important;font-size:min(14px,4vw);font-weight:800;line-height:1.6}
+.next .f7sasoi .f7l{display:block;white-space:nowrap}
+.f7go{position:relative;display:flex;flex-direction:column;align-items:center;gap:2px;width:min(100%,320px);margin:14px auto 6px;padding:11px 18px 13px;border:2px solid #fff1c4;border-radius:18px;background:linear-gradient(180deg,#fff4cc,#e8b84e 55%,#b9821f);color:#3b2304!important;text-decoration:none;box-shadow:inset 0 -3px 0 rgba(0,0,0,.15),0 8px 18px rgba(120,70,0,.32)}
+.f7go b{font-size:18.5px;letter-spacing:.04em;white-space:nowrap}
+.f7go span{font-size:13px;font-weight:800}
+.f7go:not(.kita){width:auto;display:inline-flex;padding:8px 16px;background:rgba(255,251,236,.9);border-color:#c9a24a;box-shadow:none}
+.f7go:not(.kita) b{font-size:15px}
+.f7go .f7yubi{display:none}
+.f7go.kita::before{content:"";position:absolute;inset:-7px;z-index:-1;border-radius:24px;background:radial-gradient(closest-side,rgba(255,226,140,.95),rgba(255,226,140,0));opacity:.25;animation:f7hikari 1.7s ease-in-out infinite}
+.f7go.kita .f7yubi{display:block;position:absolute;right:10px;bottom:-30px;width:34px;pointer-events:none;animation:f7yubi 1.2s ease-in-out infinite}
+.f7go.kita .f7yubi svg{display:block;width:34px;height:41px;filter:drop-shadow(0 3px 4px rgba(0,0,0,.35))}
+@keyframes f7hikari{0%,100%{opacity:.25;transform:scale(.97)}50%{opacity:1;transform:scale(1.04)}}
+@keyframes f7yubi{0%,100%{transform:translate(0,0) rotate(-24deg)}50%{transform:translate(-5px,-7px) rotate(-24deg)}}
+@media(prefers-reduced-motion:reduce){.f7go.kita::before{animation:none;opacity:.8}.f7go.kita .f7yubi{animation:none;transform:rotate(-24deg)}}
 .next{margin:2px 0 18px;text-align:center}
 .next p{margin:8px 0 2px;font-size:12.5px;line-height:1.7}
 html[data-saru] .stage{transform:perspective(900px) rotateY(-70deg);transform-origin:0 50%;opacity:0;transition:transform .32s ease-in,opacity .32s ease-in}

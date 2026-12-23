@@ -177,7 +177,14 @@ renderCard(ok ? c : sampleCard('g'), !ok); linkList();
 }
 const MINE_KEY = 'cards-mine-v1';
 const mineKey = () => { try { return sessionStorage.getItem(MINE_KEY); } catch (e) { return null; } };
-const linkList = () => { for (const a of document.querySelectorAll('.tolist')) a.href = '../index.html' + (state.raw ? '#c=' + state.raw : ''); };
+const linkList = () => {
+for (const a of document.querySelectorAll('.tolist')) a.href = '../index.html' + (state.raw ? '#c=' + state.raw : '');
+const f7 = f7Aru();
+for (const e of document.querySelectorAll('.f7only')) e.hidden = !f7;
+if (f7) $('f7Go').href = '../' + state.set.f7 + (TEST ? '?t=1' : '') + (state.raw ? '#c=' + state.raw : '');
+};
+const SAFE_FILE7 = /^[a-z0-9-]+\/index\.html$/;
+const f7Aru = () => !!(state.set && typeof state.set.f7 === 'string' && SAFE_FILE7.test(state.set.f7));
 function sampleCard(p) {
 const ex = Object.assign({ p }, state.set.examples[p] || {});
 if (ex.d === 'next-jan-3') { const now = new Date(); let y = now.getFullYear(); if (now > new Date(y, 0, 3, 23, 59)) y += 1; ex.d = y + '-01-03'; }
@@ -265,12 +272,23 @@ const seen = () => { try { const a = JSON.parse(localStorage.getItem(SEEN_KEY) |
 const allIds = () => (Array.isArray(state.set.ids) ? state.set.ids.filter((x) => typeof x === 'string' && SAFE_ID.test(x)) : []);
 const others = () => allIds().filter((x) => x !== state.design.id);
 const part = (id) => [id.split('-')[0].replace(/[0-9]+$/, ''), id.split('-').pop()];
+const F7_KEY = 'cards-fuku7-v1';
+const f7Kagi = () => { try { return localStorage.getItem(F7_KEY) || ''; } catch (e) { return ''; } };
+function f7Show(n, all) {
+const f7 = f7Aru(), k = f7 ? f7Kagi() : '', go = $('f7Go');
+$('f7Sasoi').hidden = !f7 || !!k; go.hidden = !k;
+if (f7 && !k) put($('f7Sasoi').firstElementChild, all + '枚ぜんぶ見た人にだけ訪れる、');
+if (k) { put($('f7GoB'), k === '2' ? '七福神に、また会いにいく' : '七福神がやってきた！'); put($('f7GoS'), k === '2' ? '77枚目 ›' : '77枚目を ひらく ›'); go.classList.toggle('kita', k !== '2'); }
+linkList();
+}
 function markSeen() {
 const a = seen().filter((x) => x !== state.design.id); a.push(state.design.id);
 try { localStorage.setItem(SEEN_KEY, JSON.stringify(a)); localStorage.removeItem('cards-omikuji-v1'); } catch (e) {}
-const n = new Set(a.filter((x) => allIds().includes(x))).size, all = allIds().length;
+const n = new Set(a.filter((x) => allIds().includes(x))).size, all = allIds().length, f7 = f7Aru();
+if (f7 && n >= all && !f7Kagi()) { try { localStorage.setItem(F7_KEY, '1'); } catch (e) {} }
 if (n >= all) put($('nextS'), 'もういちど、いろいろ見る？');
-put($('nextNote'), n >= all ? 'ぜんぶの絵を見ました。ありがとう！' : '同じことばが、ちがう絵で届きます（' + n + '／' + all + '）');
+put($('nextNote'), n >= all ? 'ぜんぶの絵を見ました。ありがとう！' : f7 && !f7Kagi() ? 'いま ' + n + '／' + all + '・あと ' + (all - n) + ' 枚' : '同じことばが、ちがう絵で届きます（' + n + '／' + all + '）');
+f7Show(n, all);
 }
 function pickNext() {
 const done = new Set(seen()), [z, h] = part(state.design.id); let pool = others().filter((x) => !done.has(x));
@@ -518,7 +536,7 @@ location.href = '../../yotei/#d=' + Bundle.encode({ at: '', n: '', items: [{ d: 
 } catch (er) { toast('送る予定のページを開けませんでした'); }
 });
 $('shNative').addEventListener('click', () => { const c = state.lastCard || state.card || {}; if (navigator.share) navigator.share({ title: titleOf(c), text: state.set.share[c.p] || '', url: $('edUrl').value }).catch(() => {}); });
-$('btnForget').addEventListener('click', () => { try { localStorage.removeItem(SEEN_KEY); } catch (e) {} toast('記録を消しました'); });
+$('btnForget').addEventListener('click', () => { try { localStorage.removeItem(SEEN_KEY); } catch (e) {} toast(f7Kagi() ? '記録を消しました\n（七福神に会える印は残ります）' : '記録を消しました'); });
 if (LINE_UA) { $('lineBox').hidden = false; $('btnReopen').addEventListener('click', () => { SND.play('tap'); const u = new URL(location.href); u.searchParams.set('openExternalBrowser', '1'); location.href = u.href; }); }
 document.addEventListener('keydown', (e) => { if (e.key === 'Escape') tojiru(); });
 setupSound(); setupNext();
