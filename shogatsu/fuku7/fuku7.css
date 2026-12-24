@@ -8,29 +8,27 @@ body { margin: 0; min-height: 100svh; background: radial-gradient(120% 80% at 50
 .f7h { margin: 2px 0 6px; text-align: center; font-size: 15px; font-weight: 700; letter-spacing: .14em; color: #e9c873; }
 .f7stage { position: relative; width: min(100%, 560px, calc((100svh - 150px) * .8)); aspect-ratio: 4 / 5; margin: 0 auto; overflow: hidden;
   border-radius: 10px; background: #03051a; box-shadow: 0 0 0 2px #a87a2a, 0 0 0 4px #2a1a0c, 0 10px 30px rgba(0, 0, 0, .6); }
-.f7l { position: absolute; inset: 0; will-change: transform, opacity; }
-.f7l > img, .f7l > div { position: absolute; display: block; max-width: none; user-select: none; -webkit-user-drag: none; }
-.f7akari { border-radius: 50%; background: radial-gradient(closest-side, #fffbe6 0%, rgba(255, 226, 160, .85) 26%, rgba(255, 176, 92, .32) 58%, rgba(255, 176, 92, 0) 100%); }
-.f7hikari { border-radius: 50%; background: radial-gradient(closest-side, rgba(255, 250, 222, .95) 0%, rgba(255, 232, 166, .72) 30%, rgba(233, 200, 115, .26) 62%, rgba(233, 200, 115, 0) 100%); }
-.f7wa { border-radius: 50%; box-shadow: inset 0 0 0 5px rgba(255, 240, 190, .85), 0 0 0 2px rgba(233, 200, 115, .5); }
-.f7yoru { background:
-  radial-gradient(circle at 12% 9%, #fff8dc 0 1.6px, transparent 2.4px), radial-gradient(circle at 27% 21%, #fff 0 1.1px, transparent 1.8px),
-  radial-gradient(circle at 41% 7%, #fff8dc 0 1.9px, transparent 2.8px), radial-gradient(circle at 58% 16%, #fff 0 1.2px, transparent 1.9px),
-  radial-gradient(circle at 73% 6%, #fff 0 1.4px, transparent 2.2px), radial-gradient(circle at 88% 19%, #fff8dc 0 1.7px, transparent 2.6px),
-  radial-gradient(circle at 6% 33%, #fff 0 1.1px, transparent 1.8px), radial-gradient(circle at 19% 44%, #fff8dc 0 1.5px, transparent 2.3px),
-  radial-gradient(circle at 34% 31%, #fff 0 1px, transparent 1.7px), radial-gradient(circle at 49% 39%, #fff 0 1.3px, transparent 2px),
-  radial-gradient(circle at 64% 29%, #fff8dc 0 1.8px, transparent 2.7px), radial-gradient(circle at 79% 41%, #fff 0 1.1px, transparent 1.8px),
-  radial-gradient(circle at 94% 34%, #fff 0 1.3px, transparent 2px), radial-gradient(circle at 9% 56%, #fff 0 1px, transparent 1.6px),
-  radial-gradient(circle at 31% 59%, #fff8dc 0 1.2px, transparent 1.9px), radial-gradient(circle at 70% 57%, #fff 0 1px, transparent 1.6px),
-  radial-gradient(circle at 90% 61%, #fff8dc 0 1.2px, transparent 1.9px), radial-gradient(circle at 53% 3%, #fff 0 1px, transparent 1.6px),
-  linear-gradient(180deg, #060924 0%, #0d1240 45%, #1c1a52 63%, #3a2a5e 72%, rgba(58, 42, 94, 0) 100%); }
-.f7umi { background: linear-gradient(180deg, rgba(10, 10, 40, .9) 0%, rgba(4, 8, 36, .74) 12%, rgba(3, 6, 30, .8) 100%); }
-.f7waku { box-shadow: inset 0 0 0 24px #f3ead3, inset 0 0 0 27px #b8923e, inset 0 0 0 31px rgba(60, 40, 10, .28); }
-.f7yomi { margin: 6px 0 0; text-align: center; font-size: 14px; color: #e9c873; }
+.f7stage { cursor: pointer; }
+.f7e { position: absolute; inset: 0; display: block; width: 100%; height: 100%; object-fit: cover; user-select: none; -webkit-user-drag: none; }
+.f7machi { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; background: rgba(6, 6, 20, .5);
+  color: #fff3cf; font-size: 16px; font-weight: 700; text-shadow: 0 1px 6px #000; }
+.f7kuru { width: 42px; height: 42px; border-radius: 50%; border: 4px solid rgba(233, 200, 115, .3); border-top-color: #fbe3a0; animation: f7kuru 1s linear infinite; }
+@keyframes f7kuru { to { transform: rotate(360deg); } }
+.f7kona { position: absolute; inset: 0; pointer-events: none; }
+.f7kona i { position: absolute; width: 5px; height: 5px; border-radius: 50%; opacity: 0; background: radial-gradient(closest-side, #fff2bf 0%, rgba(240, 196, 96, .75) 45%, rgba(240, 196, 96, 0) 100%);
+  animation: f7kona 7s ease-in-out infinite; }
+.f7kona i:nth-child(1) { left: 16%; top: 72%; } .f7kona i:nth-child(2) { left: 27%; top: 58%; animation-delay: -1.6s; width: 4px; height: 4px; }
+.f7kona i:nth-child(3) { left: 38%; top: 74%; animation-delay: -3.1s; } .f7kona i:nth-child(4) { left: 47%; top: 44%; animation-delay: -4.6s; width: 4px; height: 4px; }
+.f7kona i:nth-child(5) { left: 58%; top: 73%; animation-delay: -.8s; width: 6px; height: 6px; } .f7kona i:nth-child(6) { left: 69%; top: 55%; animation-delay: -5.4s; }
+.f7kona i:nth-child(7) { left: 78%; top: 70%; animation-delay: -2.4s; width: 4px; height: 4px; } .f7kona i:nth-child(8) { left: 86%; top: 60%; animation-delay: -3.9s; }
+.f7kona i:nth-child(9) { left: 33%; top: 40%; animation-delay: -6.2s; width: 4px; height: 4px; }
+@keyframes f7kona { 0% { opacity: 0; transform: translate(0, 0) scale(.7); } 35% { opacity: .95; } 70% { opacity: .5; } 100% { opacity: 0; transform: translate(9px, -64px) scale(1.1); } }
 .f7bar { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin: 10px auto 0; }
 .f7btn { display: inline-flex; align-items: center; justify-content: center; min-height: 48px; padding: 0 18px; border-radius: 24px; border: 1.5px solid #c9a24a;
   background: rgba(20, 16, 40, .9); color: #f6ecd2; font: inherit; font-size: 16px; font-weight: 700; text-decoration: none; cursor: pointer; white-space: nowrap; }
-.f7play { background: linear-gradient(180deg, #fbe3a0, #d9a845 55%, #b07d22); color: #3a2208; border-color: #fff0c0; min-width: 11em; }
+.f7omosa { margin: 8px 0 0; text-align: center; font-size: 13px; color: #cfc3a6; }
+.f7play { background: linear-gradient(180deg, #fbe3a0, #d9a845 55%, #b07d22); color: #3a2208; border-color: #fff0c0; }
+.f7dai { min-width: 11em; }
 .f7sub { font-size: 14px; font-weight: 600; }
 .f7btn:focus-visible { outline: 3px solid #fff0c0; outline-offset: 2px; }
 .f7mame { width: min(100%, 560px); margin: 12px auto 0; padding: 10px 14px; border: 1px solid rgba(201, 162, 74, .7); border-radius: 10px; background: rgba(255, 246, 220, .06);
@@ -51,4 +49,11 @@ body { margin: 0; min-height: 100svh; background: radial-gradient(120% 80% at 50
 .terms p { line-height: 1.7; }
 .credit { margin: 10px 0 0; text-align: center; }
 .credit a { color: #e9c873; }
-@media (prefers-reduced-motion: reduce) { .f7l { will-change: auto; } }
+@media (orientation: landscape) and (max-height: 520px) {
+  .f7eiga:not([hidden]) { display: grid; grid-template-columns: auto minmax(0, 1fr); grid-template-rows: auto auto auto 1fr; column-gap: 16px; }
+  .f7stage { grid-row: 1 / 5; width: calc((100svh - 20px) * .8); }
+  .f7h, .f7bar, .f7omosa, .f7mame { grid-column: 2; }
+  .f7bar { margin-top: 4px; }
+  .f7mame { width: 100%; align-self: start; }
+}
+@media (prefers-reduced-motion: reduce) { .f7kuru { animation-duration: 3s; } }

@@ -12,8 +12,8 @@
 <link rel="apple-touch-icon" href="../apple-touch-icon.png">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="apple-mobile-web-app-title" content="正月のカード">
-<link rel="stylesheet" href="fuku7.css">
-<script type="module" src="fuku7.js"></script>
+<link rel="stylesheet" href="fuku7.css?v=963e57d3">
+<script type="module" src="fuku7.js?v=4d91c3ae"></script>
 </head>
 <body>
 <main class="f7m">
@@ -27,14 +27,20 @@
 
   <section id="f7Eiga" class="f7eiga" hidden>
     <h1 class="f7h">77枚目　七福神</h1>
-    <div id="f7Stage" class="f7stage" role="img" aria-label="76枚ぜんぶ見てくれたあなたへ。夜明けの海を七福神の宝船が近づき、七人が一人ずつ福のしぐさを見せて、空に回文の歌が現れる（約45秒）"></div>
-    <p id="f7Yomi" class="f7yomi" hidden>絵を読みこみ中…</p>
+    <div id="f7Stage" class="f7stage">
+      <video id="f7V" class="f7e" playsinline preload="none" width="720" height="900" aria-label="黄金の七福神の動画（約45秒）。夜明け前の海を黄金の宝船が近づき、毘沙門天・弁財天・福禄寿・恵比寿・大黒天・布袋・寿老人を一人ずつ映して、最後に空へ回文の歌が灯る"></video>
+      <img id="f7E" class="f7e" alt="" width="576" height="720" hidden>
+      <div id="f7Kona" class="f7kona" aria-hidden="true" hidden><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+      <div id="f7Machi" class="f7machi" role="status" hidden><i class="f7kuru"></i><span>宝船を呼んでいます…</span><button id="f7E2" class="f7btn f7sub" type="button" hidden>絵だけで見る ›</button></div>
+    </div>
     <div class="f7bar">
       <button id="f7Play" class="f7btn f7play" type="button">▶ 七福神に会う</button>
-      <button id="f7Tsugi" class="f7btn f7play" type="button" hidden>つぎ ›</button>
+      <button id="f7Tsugi" class="f7btn f7play f7dai" type="button" hidden>つぎ ›</button>
       <button id="f7Again" class="f7btn" type="button" hidden>↺ もう一度</button>
+      <button id="f7Oto" class="f7btn f7sub" type="button" aria-pressed="true" hidden>♪ 音あり</button>
       <a class="tolist f7btn f7sub" href="../index.html">‹ 一覧へ</a>
     </div>
+    <p id="f7Omosa" class="f7omosa">音の出る動画です（45秒・約7MB）</p>
     <div id="f7Mame" class="f7mame" hidden>
       <p><b>へえ！</b> 昔の人は、この宝船の絵を正月2日の夜、枕の下に敷いて眠りました。よい初夢を見るためです。悪い夢を見たら、翌朝、絵を川へ流したそうです。</p>
       <p class="f7src">出典：<a id="f7Src" href="https://kotobank.jp/word/%E5%AE%9D%E8%88%B9-92818" rel="noopener noreferrer">コトバンク（精選版 日本国語大辞典「宝船」）</a></p>
