@@ -156,7 +156,7 @@ g.setTargetAtTime(0, now, 0.15); setTimeout(() => p.bus.disconnect(), 1500); }
 const loopsOf = (p) => Math.max(1, Math.round(40 / (p.tr.bars * p.len)));
 function medleyNext() { if (!live || !medley) return; if (live.limit == null) live.limit = live.tr.bars * loopsOf(live); if (live.bar < live.limit) return;
 const ids = Object.keys(TRACKS).filter((k) => k !== cur), id = BGM.pick ? BGM.pick(ids) : ids[Math.floor(Math.random() * ids.length)], t0 = live.next + 0.15, old = live, g = old.bus.gain;
-g.setTargetAtTime(0, live.next + 0.1, 0.35);
+g.setTargetAtTime(0, live.next + 0.1, 0.35); setTimeout(() => old.bus.disconnect(), (t0 - ctx.currentTime + 2) * 1000);
 cur = id; live = player(rig, cur, t0); if (BGM.onChange) BGM.onChange(cur); }
 function start() { if (!ctx || live) return; if (!rig) { rig = makeRig(ctx); rig.master.gain.value = 0.55 * vol; } live = player(rig, cur, ctx.currentTime + 0.12); pumpTo(rig, live, ctx.currentTime + LOOK);
 if (!timer) timer = setInterval(() => { if (!live) return; medleyNext(); pumpTo(rig, live, ctx.currentTime + LOOK); }, TICK); }
