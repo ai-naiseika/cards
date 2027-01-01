@@ -536,7 +536,7 @@ location.href = '../../yotei/#d=' + Bundle.encode({ at: '', n: '', items: [{ d: 
 } catch (er) { toast('送る予定のページを開けませんでした'); }
 });
 $('shNative').addEventListener('click', () => { const c = state.lastCard || state.card || {}; if (navigator.share) navigator.share({ title: titleOf(c), text: state.set.share[c.p] || '', url: $('edUrl').value }).catch(() => {}); });
-$('btnForget').addEventListener('click', () => { try { localStorage.removeItem(SEEN_KEY); } catch (e) {} toast(f7Kagi() ? '記録を消しました\n（七福神に会える印は残ります）' : '記録を消しました'); });
+$('btnForget').addEventListener('click', () => { try { localStorage.removeItem(SEEN_KEY); } catch (e) {} toast(f7Kagi() ? '記録を消しました\n（77枚目が開く印は残ります）' : '記録を消しました'); });
 if (LINE_UA) { $('lineBox').hidden = false; $('btnReopen').addEventListener('click', () => { SND.play('tap'); const u = new URL(location.href); u.searchParams.set('openExternalBrowser', '1'); location.href = u.href; }); }
 document.addEventListener('keydown', (e) => { if (e.key === 'Escape') tojiru(); });
 setupSound(); setupNext();
